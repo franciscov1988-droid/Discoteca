@@ -106,6 +106,12 @@
   .chips{display:flex;gap:7px;flex-wrap:wrap;padding:12px 0 0}
   .chip{padding:6px 13px;border-radius:20px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500;color:var(--muted)}
   .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pager{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:24px 0 6px}
+  .pager button{min-width:40px;height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink)}
+  .pager button:hover:not(:disabled){border-color:var(--accent)}
+  .pager button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .pager .pg-gap{color:var(--muted);padding:0 2px}
 
   .artist-group{margin:4px 0 20px}
   .ag-head{display:flex;align-items:baseline;gap:10px;margin:16px 0 2px;padding-bottom:8px;border-bottom:1px solid var(--line-soft)}
@@ -226,6 +232,25 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   @media(max-width:760px){.panels{grid-template-columns:1fr}.brand p{display:none}.bar{grid-template-columns:96px 1fr 30px}.synct{display:none}.sync{padding:8px 10px}.colfield{max-width:none}}
+  @media(max-width:560px){
+    .wrap{padding:0 14px}
+    .topbar{gap:9px;padding:12px 0}
+    .brand h1{font-size:20px}
+    .segmented button{padding:7px 12px;font-size:13px}
+    .adder{padding:18px 0 4px}.adder-inner{padding:16px 15px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+    .tiles{grid-template-columns:1fr 1fr}.tile .n{font-size:26px}
+    .scrim{padding:12px 9px}.modal{border-radius:14px}
+    .mhead{padding:16px}.mbody{padding:16px 16px 4px}.mfoot{padding:14px 16px 16px}.mhead img{width:74px;height:74px}
+    .row{gap:10px}.grp{min-width:110px}
+    .pager button{min-width:38px;height:38px;padding:0 10px;font-size:13px}
+  }
+  @media(max-width:440px){
+    .brand{flex:1 1 100%;margin-right:0}
+    .segmented{flex:1}.segmented button{flex:1;text-align:center}
+    .grid{grid-template-columns:1fr 1fr;gap:12px}
+    .chips{gap:6px}.chip{padding:6px 11px;font-size:12.5px}
+  }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -324,7 +349,7 @@
    ============================================================ */
 
 const LS_KEY='discoteca.v1', DRIVE_KEY='discoteca.drive';
-const SCOPE='https://www.googleapis.com/auth/drive.file';
+const SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
 const STATUS={want:{label:'Por escuchar',badge:'b-want'},listening:{label:'Escuchando',badge:'b-listening'},listened:{label:'Escuchado',badge:'b-listened'}};
 
 let state=load();
@@ -336,9 +361,9 @@ function load(){
     const albums=Array.isArray(d.albums)?d.albums:[];
     albums.forEach(a=>{if(!a.updatedAt)a.updatedAt=a.addedAt||new Date().toISOString();if(typeof a.plays!=='number')a.plays=(a.status==='listened'?1:0);});
     return{albums,settings:Object.assign({annualGoal:50,updatedAt:'',defaultProvider:'auto',lastfmKey:''},d.settings||{}),
-      deleted:Array.isArray(d.deleted)?d.deleted:[],view:'col',filter:'all',sort:'added',query:''};
+      deleted:Array.isArray(d.deleted)?d.deleted:[],view:'col',filter:'all',sort:'added',query:'',page:1};
   }}catch(e){}
-  return{albums:[],settings:{annualGoal:50,updatedAt:'',defaultProvider:'auto',lastfmKey:''},deleted:[],view:'col',filter:'all',sort:'added',query:''};
+  return{albums:[],settings:{annualGoal:50,updatedAt:'',defaultProvider:'auto',lastfmKey:''},deleted:[],view:'col',filter:'all',sort:'added',query:'',page:1};
 }
 function save(){localStorage.setItem(LS_KEY,JSON.stringify({albums:state.albums,settings:state.settings,deleted:state.deleted}));}
 function loadDrive(){try{return JSON.parse(localStorage.getItem(DRIVE_KEY))||{};}catch(e){return{};}}
@@ -449,7 +474,7 @@ async function addFromResult(it){
   const album={id:uid(),title:it.title,artist:it.artist,cover:it.cover||'',year:it.year||'',releaseDate:it.releaseDate||'',
     genre:it.genre||'',trackCount:it.trackCount||null,provider:it.provider,providerId:it.providerId,url:it.url||'',
     plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()};
-  state.albums.push(album);save();closeResults();$('#q').value='';render();scheduleSync();openEdit(album.id,true);
+  state.albums.push(album);state.page=1;save();closeResults();$('#q').value='';render();scheduleSync();openEdit(album.id,true);
 }
 
 function openManual(t){
@@ -474,6 +499,9 @@ function cardHTML(a){
   return `<div class="album" data-id="${a.id}" tabindex="0" role="button"><div class="art"><img src="${esc(a.cover||placeholder(a.title))}" loading="lazy" alt="${esc(a.title)}" onerror="this.onerror=null;this.src='${placeholder(a.title)}'"><span class="badge ${STATUS[a.status].badge}">${STATUS[a.status].label}</span>${a.favorite?'<span class="fav">★</span>':''}${(a.plays||0)>0?`<span class="pcount">▶ ${a.plays}</span>`:''}<button class="quick" type="button" data-quick="${a.id}" title="Registrar una escucha">▶</button></div><div class="meta"><div class="t">${esc(a.title)}</div><div class="a">${esc(a.artist)}${a.year?' · '+esc(a.year):''}</div><div class="stars">${starsHTML(a.rating)}</div></div></div>`;
 }
 function quickPlay(id){const a=state.albums.find(x=>x.id===id);if(!a)return;a.plays=(a.plays||0)+1;a.dateListened=todayISO();if(a.status!=='listened')a.status='listened';a.updatedAt=nowISO();save();render();scheduleSync();toast('Escucha registrada · '+a.title+' (×'+a.plays+')');}
+const PAGE_SIZE=24;
+function pageWindow(cur,total){const set=new Set([1,total,cur,cur-1,cur+1]);const arr=[...set].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b);const out=[];let prev=0;arr.forEach(n=>{if(n-prev>1)out.push('…');out.push(n);prev=n;});return out;}
+function pagerHTML(total){if(total<=1)return'';const cur=state.page;const btns=pageWindow(cur,total).map(n=>n==='…'?'<span class="pg-gap">…</span>':`<button class="pg-num${n===cur?' on':''}" data-pg="${n}">${n}</button>`).join('');return `<div class="pager"><button class="pg-nav" data-pg="${cur-1}" ${cur<=1?'disabled':''}>‹ Anterior</button>${btns}<button class="pg-nav" data-pg="${cur+1}" ${cur>=total?'disabled':''}>Siguiente ›</button></div>`;}
 function renderCollection(){
   const list=filteredSorted(),total=state.albums.length,q=state.query.trim();
   const c=$('#collection');
@@ -490,7 +518,12 @@ function renderCollection(){
       return `<div class="artist-group"><div class="ag-head"><span class="ag-name">${esc(name)}</span><span class="ag-meta">${gg.length} disco${gg.length!==1?'s':''}${avg?' · ★ '+avg+' prom':''}</span></div><div class="grid">${gg.map(cardHTML).join('')}</div></div>`;
     }).join('');
   }else{
-    c.innerHTML='<div class="grid">'+list.map(cardHTML).join('')+'</div>';
+    const totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+    if(state.page>totalPages)state.page=totalPages;if(state.page<1)state.page=1;
+    const startI=(state.page-1)*PAGE_SIZE;
+    const pageItems=list.slice(startI,startI+PAGE_SIZE);
+    c.innerHTML='<div class="grid">'+pageItems.map(cardHTML).join('')+'</div>'+pagerHTML(totalPages);
+    c.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pg;if(n>=1&&n<=totalPages&&n!==state.page){state.page=n;renderCollection();try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}}});
   }
   c.querySelectorAll('.album').forEach(el=>{el.onclick=()=>openEdit(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEdit(el.dataset.id);}};});
   c.querySelectorAll('.quick').forEach(el=>el.onclick=e=>{e.stopPropagation();quickPlay(el.dataset.quick);});
@@ -656,16 +689,27 @@ function importJSON(file){
    ============================================================ */
 function gisReady(){return!!(window.google&&google.accounts&&google.accounts.oauth2);}
 function waitForGis(t=7000){return new Promise(res=>{const s=Date.now();(function chk(){if(gisReady())return res(true);if(Date.now()-s>t)return res(false);setTimeout(chk,150);})();});}
-function initTokenClient(){if(!drive.clientId||!gisReady())return null;gTokenClient=google.accounts.oauth2.initTokenClient({client_id:drive.clientId,scope:SCOPE,callback:()=>{}});return gTokenClient;}
-function getToken(){return new Promise((resolve,reject)=>{
-  if(!gTokenClient&&!initTokenClient()){reject(new Error('Falta configurar el Client ID'));return;}
-  gTokenClient.callback=r=>{if(r&&r.access_token){gToken=r.access_token;resolve(gToken);}else reject(new Error((r&&r.error)||'auth'));};
-  gTokenClient.error_callback=e=>reject(new Error((e&&e.type)||'ventana cerrada'));
-  try{gTokenClient.requestAccessToken({prompt:''});}catch(e){reject(e);}});}
+function initTokenClient(){if(!drive.clientId||!gisReady())return null;const cfg={client_id:drive.clientId,scope:SCOPE,callback:()=>{}};if(drive.email)cfg.hint=drive.email;gTokenClient=google.accounts.oauth2.initTokenClient(cfg);return gTokenClient;}
+function tokenValid(){return drive.token&&drive.tokenExp&&Date.now()<drive.tokenExp-60000;}
+function getToken(){
+  if(tokenValid()){gToken=drive.token;return Promise.resolve(gToken);}
+  return new Promise((resolve,reject)=>{
+    if(!gTokenClient&&!initTokenClient()){reject(new Error('Falta configurar el Client ID'));return;}
+    gTokenClient.callback=r=>{
+      if(r&&r.access_token){
+        gToken=r.access_token;drive.token=r.access_token;drive.tokenExp=Date.now()+((+r.expires_in||3600)*1000);saveDrive();
+        resolve(gToken);
+        if(!drive.email){fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+gToken}}).then(x=>x.json()).then(u=>{if(u&&u.email){drive.email=u.email;saveDrive();initTokenClient();}}).catch(()=>{});}
+      }else reject(new Error((r&&r.error)||'auth'));
+    };
+    gTokenClient.error_callback=e=>reject(new Error((e&&e.type)||'ventana cerrada'));
+    try{gTokenClient.requestAccessToken({prompt:''});}catch(e){reject(e);}
+  });
+}
 async function driveFetch(url,opts={},retry=true){
   const token=gToken||await getToken();opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+token});
   const res=await fetch(url,opts);
-  if(res.status===401&&retry){gToken=null;return driveFetch(url,opts,false);}
+  if(res.status===401&&retry){gToken=null;drive.token=null;drive.tokenExp=0;saveDrive();return driveFetch(url,opts,false);}
   if(!res.ok&&res.status!==404)throw new Error('Drive '+res.status);return res;
 }
 async function ensureRemote(){
@@ -716,7 +760,7 @@ function updateSyncPill(){
 function setSync(s){syncStatus=s;if(s==='connected')connected=true;updateSyncPill();}
 async function connectDrive(){if(!drive.clientId){openDriveModal();return;}setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');toast('Conectado con Google Drive');}catch(e){setSync(drive.clientId?'disconnected':'unconfigured');toast('No se pudo conectar'+(e&&e.message?': '+e.message:''));}if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
 async function syncNow(){if(!drive.clientId){openDriveModal();return;}setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');toast('Sincronizado con Drive');}catch(e){setSync('disconnected');toast('Error al sincronizar'+(e&&e.message?': '+e.message:''));}if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
-function disconnectDrive(){try{if(gToken&&gisReady())google.accounts.oauth2.revoke(gToken,()=>{});}catch(e){}gToken=null;connected=false;setSync('disconnected');toast('Desconectado de Drive');if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
+function disconnectDrive(){try{if(gToken&&gisReady())google.accounts.oauth2.revoke(gToken,()=>{});}catch(e){}gToken=null;drive.token=null;drive.tokenExp=0;saveDrive();connected=false;setSync('disconnected');toast('Desconectado de Drive');if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
 function scheduleSync(){if(!drive.clientId||!connected)return;clearTimeout(autoT);setSync('pending');autoT=setTimeout(async()=>{setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){setSync('pending');}},2500);}
 
 function openDriveModal(){renderDriveModal();$('#drive-scrim').classList.add('open');document.body.style.overflow='hidden';}
@@ -745,7 +789,7 @@ function renderDriveModal(){
   const fld=$('#dm-folder');if(fld)fld.onclick=()=>window.open('https://drive.google.com/drive/folders/'+drive.folderId,'_blank','noopener');
   const disc=$('#dm-disc');if(disc)disc.onclick=disconnectDrive;
   $('#dm-primary').onclick=async()=>{const cid=$('#dm-cid').value.trim();if(!cid){toast('Pega tu Client ID primero');return;}
-    if(cid!==drive.clientId){drive.clientId=cid;drive.folderId=null;drive.fileId=null;connected=false;saveDrive();initTokenClient();}
+    if(cid!==drive.clientId){drive.clientId=cid;drive.folderId=null;drive.fileId=null;drive.token=null;drive.tokenExp=0;drive.email=null;connected=false;saveDrive();initTokenClient();}
     if(connected){closeDriveModal();await syncNow();}else await connectDrive();};
 }
 async function initDrive(){updateSyncPill();if(!drive.clientId){setSync('unconfigured');return;}setSync('disconnected');if(!await waitForGis())return;initTokenClient();if(drive.fileId){setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){setSync('disconnected');}}}
@@ -764,12 +808,12 @@ $('#provider').onchange=e=>{state.settings.defaultProvider=e.target.value;state.
 $('#lfm-toggle').onclick=()=>$('#lfm-config').classList.toggle('show');
 $('#lfm-save').onclick=()=>{state.settings.lastfmKey=$('#lfm-key').value.trim();state.settings.updatedAt=nowISO();save();scheduleSync();$('#lfm-config').classList.remove('show');toast(state.settings.lastfmKey?'API key de Last.fm guardada':'API key eliminada');};
 
-$('#colsearch').addEventListener('input',e=>{state.query=e.target.value;renderCollection();});
+$('#colsearch').addEventListener('input',e=>{state.query=e.target.value;state.page=1;renderCollection();});
 
 $('#tab-col').onclick=()=>{state.view='col';render();};
 $('#tab-stats').onclick=()=>{state.view='stats';render();};
-$('#statuschips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;state.filter=b.dataset.st;document.querySelectorAll('#statuschips .chip').forEach(c=>c.classList.toggle('on',c===b));renderCollection();};
-$('#sort').onchange=e=>{state.sort=e.target.value;renderCollection();};
+$('#statuschips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;state.filter=b.dataset.st;state.page=1;document.querySelectorAll('#statuschips .chip').forEach(c=>c.classList.toggle('on',c===b));renderCollection();};
+$('#sort').onchange=e=>{state.sort=e.target.value;state.page=1;renderCollection();};
 
 const menuBtn=$('#menu-btn'),menu=$('#menu');
 menuBtn.onclick=e=>{e.stopPropagation();menu.classList.toggle('open');};
