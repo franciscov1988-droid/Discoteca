@@ -260,6 +260,62 @@
     .chips{gap:6px}.chip{padding:6px 11px;font-size:12.5px}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---------- Wrapped (resumen anual estilo historia) ---------- */
+  .wrapped-cta{background:linear-gradient(120deg,#2b1f0e,#7a3d12 55%,#c07a1c);border:none;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:flex;align-items:center;gap:16px;width:100%;text-align:left;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+  .wrapped-cta:hover{filter:brightness(1.06)}
+  .wrapped-cta .wc-disc{width:46px;height:46px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 50%,#fff 0 14%,transparent 15%),radial-gradient(circle at 50% 50%,#2b2620 0 20%,transparent 21%),repeating-radial-gradient(circle at 50% 50%,#1a1510 0 1.4px,#0d0a07 1.5px 3px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+  .wrapped-cta .wc-t{flex:1;min-width:0}
+  .wrapped-cta .wc-t b{font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.01em;display:block}
+  .wrapped-cta .wc-t span{font-size:13px;opacity:.9}
+  .wrapped-cta .wc-go{font-size:22px;flex:none}
+  .wrapped-cta select{appearance:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;flex:none}
+  .wrapped-cta select option{color:#211d19}
+
+  .wscrim{position:fixed;inset:0;z-index:300;display:none;background:#0d0a07}
+  .wscrim.open{display:block}
+  .wstage{position:relative;width:100%;height:100%;max-width:520px;margin:0 auto;overflow:hidden;display:flex;flex-direction:column}
+  .wbars{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:12px 14px 0;z-index:6}
+  .wbars .b{flex:1;height:3.5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+  .wbars .b i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  .wbars .b.done i{width:100%}
+  .wbars .b.active i{animation:wfill linear forwards}
+  @keyframes wfill{from{width:0}to{width:100%}}
+  .wtop{position:absolute;top:22px;left:14px;right:14px;z-index:6;display:flex;align-items:center;gap:10px;color:#fff}
+  .wtop .wlogo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;opacity:.95}
+  .wtop .wlogo .d{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0 16%,transparent 17%),radial-gradient(circle at 50% 50%,var(--accent) 0 30%,transparent 31%),repeating-radial-gradient(circle at 50% 50%,#2b2620 0 1px,#17130f 1.2px 2.4px)}
+  .wtop .wx{margin-left:auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .wtop .wx:hover{background:rgba(255,255,255,.26)}
+  .wcards{position:relative;flex:1}
+  .wcard{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 30px 96px;color:#fff;overflow:hidden}
+  .wcard.on{display:flex;animation:wpop .5s cubic-bezier(.2,.8,.2,1)}
+  @keyframes wpop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+  .wcard .wkick{font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:18px}
+  .wcard .whero{font-family:var(--font-display);font-weight:800;line-height:.98;letter-spacing:-.03em;font-size:clamp(52px,17vw,96px)}
+  .wcard .wsub{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,6.4vw,32px);line-height:1.1;letter-spacing:-.01em;margin-top:6px}
+  .wcard .wnote{font-size:15px;opacity:.9;margin-top:20px;max-width:330px;line-height:1.5}
+  .wcard .wcover{width:min(62vw,230px);aspect-ratio:1;border-radius:14px;object-fit:cover;box-shadow:0 18px 48px rgba(0,0,0,.5);margin-bottom:22px;background:rgba(255,255,255,.08)}
+  .wcard .wlist{width:100%;max-width:340px;margin-top:8px;text-align:left}
+  .wcard .wli{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:16px}
+  .wcard .wli .wr{font-family:var(--font-display);font-weight:800;font-size:20px;width:26px;flex:none;opacity:.8}
+  .wcard .wli .wnm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wcard .wli .wvl{font-weight:700;opacity:.85;font-size:14px;white-space:nowrap}
+  .wcard .wbig-label{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,8.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin-top:4px}
+  .wcard .wtag{display:inline-block;margin-top:16px;padding:7px 16px;border-radius:30px;background:rgba(255,255,255,.16);font-weight:600;font-size:14px}
+  .wfoot{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+  .wfoot button{flex:1;padding:12px;border-radius:11px;font-weight:700;font-size:14px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.26)}
+  .wfoot button:hover{background:rgba(255,255,255,.28)}
+  .wfoot button.solid{background:#fff;color:#211d19;border-color:#fff}
+  .wnav{position:absolute;top:0;bottom:0;width:34%;z-index:5}
+  .wnav.left{left:0}.wnav.right{right:0}
+  .wtheme0{background:linear-gradient(160deg,#3a1d0a,#8a4312)}
+  .wtheme1{background:linear-gradient(160deg,#0e2a24,#1f6f5c)}
+  .wtheme2{background:linear-gradient(160deg,#2a1033,#7a2f8f)}
+  .wtheme3{background:linear-gradient(160deg,#311a05,#b2741a)}
+  .wtheme4{background:linear-gradient(160deg,#102038,#2d5f9e)}
+  .wtheme5{background:linear-gradient(160deg,#330f1a,#9e2d4d)}
+  .wtheme6{background:linear-gradient(160deg,#1b2b0e,#4f8a2e)}
+  .wtheme7{background:linear-gradient(160deg,#241a07,#7a5d13)}
 </style>
 </head>
 <body>
@@ -348,6 +404,19 @@
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="scrim" id="drive-scrim"><div class="modal" id="drive-modal"></div></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
+
+<div class="wscrim" id="wscrim">
+  <div class="wstage">
+    <div class="wbars" id="wbars"></div>
+    <div class="wtop"><span class="wlogo"><span class="d"></span> Discoteca Wrapped</span><button class="wx" id="wclose" aria-label="Cerrar">✕</button></div>
+    <div class="wcards" id="wcards"></div>
+    <div class="wnav left" id="wprev"></div>
+    <div class="wnav right" id="wnext"></div>
+    <div class="wfoot" id="wfoot" style="display:none"></div>
+  </div>
+</div>
+
+<canvas id="wcanvas" width="1080" height="1920" style="display:none"></canvas>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -634,7 +703,10 @@ function renderStats(){
   const goal=state.settings.annualGoal||50,pct=Math.min(100,Math.round(thisYear.length/goal*100));
   const gMax=Math.max(1,...genres.map(g=>g[1])),aMax=Math.max(1,...artists.map(g=>g[1])),yMax=Math.max(1,...yearsArr.map(g=>g[1])),dMax=Math.max(1,...decArr.map(g=>g[1]));
   const bars=(rows,maxV,fmt)=>rows.length?rows.map(([lb,n])=>`<div class="bar"><div class="lb" title="${esc(lb)}">${esc(fmt?fmt(lb):lb)}</div><div class="track"><div class="fill" style="width:${Math.round(n/maxV*100)}%"></div></div><div class="vv">${n}</div></div>`).join(''):'<div class="none">Sin datos aún.</div>';
-  v.innerHTML=`<div class="tiles">
+  const wYears=[...new Set(listened.map(a=>(a.dateListened||'').slice(0,4)).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
+  const wYear=wYears.includes(String(year))?String(year):(wYears[0]||String(year));
+  const wrappedCta=`<button class="wrapped-cta" id="wrapped-cta"><span class="wc-disc"></span><span class="wc-t"><b>Discoteca Wrapped</b><span>Tu año en discos, como una historia</span></span>${wYears.length>1?`<select id="wrapped-year" onclick="event.stopPropagation()">${wYears.map(y=>`<option value="${y}"${y===wYear?' selected':''}>${y}</option>`).join('')}</select>`:''}<span class="wc-go">›</span></button>`;
+  v.innerHTML=wrappedCta+`<div class="tiles">
     <div class="tile"><div class="n">${A.length}</div><div class="l">Discos registrados</div></div>
     <div class="tile"><div class="n">${listened.length}</div><div class="l">Escuchados</div></div>
     <div class="tile"><div class="n">${thisYear.length}</div><div class="l">Escuchados en ${year}</div></div>
@@ -655,7 +727,143 @@ function renderStats(){
     </div>`;
   const gi=v.querySelector('#goalinput'),gs=v.querySelector('#goalsave');
   if(gs)gs.onclick=()=>{const n=parseInt(gi.value)||50;state.settings.annualGoal=Math.max(1,n);state.settings.updatedAt=nowISO();save();renderStats();scheduleSync();toast('Meta actualizada');};
+  const cta=v.querySelector('#wrapped-cta');
+  if(cta)cta.onclick=()=>{const ys=v.querySelector('#wrapped-year');openWrapped(ys?ys.value:wYear);};
 }
+
+/* ============================================================
+   DISCOTECA WRAPPED — resumen anual estilo historia
+   ============================================================ */
+let wState={cards:[],idx:0,timer:null,paused:false};
+function buildWrapped(year){
+  const A=state.albums;
+  const inYear=A.filter(a=>(a.dateListened||'').slice(0,4)===String(year));
+  const listened=inYear.filter(a=>a.status==='listened');
+  const base=listened.length?listened:inYear;
+  const plays=base.reduce((s,a)=>s+(a.plays||0),0);
+  // conteos
+  const tally=(arr,k)=>{const m={};arr.forEach(a=>{const key=(a[k]||'').trim();if(key)m[key]=(m[key]||0)+1;});return Object.entries(m).sort((x,y)=>y[1]-x[1]);};
+  const artists=tally(base,'artist'),genres=tally(base,'genre');
+  const topAlbums=base.slice().sort((x,y)=>(y.plays||0)-(x.plays||0)||(y.rating||0)-(x.rating||0)).slice(0,5);
+  const star=topAlbums[0];
+  // mejor día
+  const byDay={};base.forEach(a=>{const d=a.dateListened;if(d)byDay[d]=(byDay[d]||0)+1;});
+  const bestDay=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  // mejor mes
+  const MON=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const byMon={};base.forEach(a=>{const m=(a.dateListened||'').slice(5,7);if(m)byMon[m]=(byMon[m]||0)+1;});
+  const bestMon=Object.entries(byMon).sort((a,b)=>b[1]-a[1])[0];
+  // década
+  const byDec={};base.forEach(a=>{const y=parseInt((a.year||'').slice(0,4));if(y){const de=Math.floor(y/10)*10;byDec[de]=(byDec[de]||0)+1;}});
+  const topDec=Object.entries(byDec).sort((a,b)=>b[1]-a[1])[0];
+  const rated=base.filter(a=>a.rating>0);
+  const avg=rated.length?(rated.reduce((s,a)=>s+a.rating,0)/rated.length):0;
+  const fiveStars=base.filter(a=>a.rating===5).length;
+  const favs=base.filter(a=>a.favorite).length;
+  const activeDays=Object.keys(byDay).length;
+  const fav5=base.filter(a=>a.rating===5).sort((x,y)=>(y.plays||0)-(x.plays||0))[0];
+  return{year,count:base.length,plays,artists,genres,topAlbums,star,bestDay,bestMon:bestMon?[MON[+bestMon[0]-1],bestMon[1]]:null,
+    topDec,avg,fiveStars,favs,activeDays,fav5};
+}
+function fmtEsLong(iso){try{const p=iso.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});}catch(e){return iso;}}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+
+function wrappedCards(d){
+  const cards=[];const plural=(n,s,p)=>n===1?s:(p||s+'s');
+  // 0 — portada
+  cards.push({theme:0,html:`<div class="wkick">Discoteca Wrapped</div><div class="whero">${d.year}</div><div class="wsub">Tu año en discos</div><div class="wnote">Un recorrido por lo que escuchaste este año. Toca para avanzar.</div>`});
+  // 1 — cuántos discos
+  cards.push({theme:1,html:`<div class="wkick">Este año escuchaste</div><div class="whero">${d.count}</div><div class="wsub">${plural(d.count,'disco')}</div>${d.plays>d.count?`<div class="wnote">En total sumaste <b>${d.plays}</b> ${plural(d.plays,'escucha')} entre todos ellos.</div>`:''}`});
+  // 2 — disco estrella
+  if(d.star){const extra=(d.star.plays||0)>1?`Lo pusiste <b>${d.star.plays}</b> veces.`:'Tu gran descubrimiento del año.';
+    cards.push({theme:2,html:`<div class="wkick">Tu disco del año</div><img class="wcover" src="${esc(d.star.cover||placeholder(d.star.title))}" alt="" onerror="this.onerror=null;this.src='${placeholder(d.star.title)}'"><div class="wbig-label">${esc(d.star.title)}</div><div class="wsub" style="opacity:.9;font-size:clamp(17px,5vw,22px);margin-top:8px">${esc(d.star.artist)}</div><div class="wnote">${extra}</div>`});}
+  // 3 — top discos
+  if(d.topAlbums.length>1){cards.push({theme:3,html:`<div class="wkick">Tus discos más escuchados</div><div class="wlist">${d.topAlbums.map((a,i)=>`<div class="wli"><span class="wr">${i+1}</span><span class="wnm">${esc(a.title)}<div style="font-size:12.5px;opacity:.7;font-weight:500">${esc(a.artist)}</div></span><span class="wvl">${(a.plays||0)>0?'▶ '+a.plays:'★ '+(a.rating||0)}</span></div>`).join('')}</div>`});}
+  // 4 — artista top
+  if(d.artists.length){const t=d.artists[0];
+    cards.push({theme:4,html:`<div class="wkick">Tu artista del año</div><div class="wbig-label" style="font-size:clamp(34px,10vw,56px)">${esc(t[0])}</div><div class="wtag">${t[1]} ${plural(t[1],'disco')} en tu año</div>${d.artists.length>1?`<div class="wnote">Le siguieron ${d.artists.slice(1,4).map(a=>esc(a[0])).join(', ')}.</div>`:''}`});}
+  // 5 — género top
+  if(d.genres.length){const g=d.genres[0];
+    cards.push({theme:5,html:`<div class="wkick">Tu sonido del año</div><div class="wbig-label">${esc(g[0])}</div><div class="wtag">${g[1]} ${plural(g[1],'disco')}</div>${d.genres.length>1?`<div class="wnote">También exploraste ${d.genres.slice(1,4).map(a=>esc(a[0])).join(', ')}.</div>`:''}`});}
+  // 6 — mejor día / constancia
+  if(d.bestDay){cards.push({theme:6,html:`<div class="wkick">Tu día cumbre</div><div class="wbig-label">${cap(fmtEsLong(d.bestDay[0]))}</div><div class="wtag">${d.bestDay[1]} ${plural(d.bestDay[1],'disco')} en un día</div><div class="wnote">Escuchaste discos en <b>${d.activeDays}</b> ${plural(d.activeDays,'día')} distintos${d.bestMon?`, y <b>${cap(d.bestMon[0])}</b> fue tu mes más activo`:''}.</div>`});}
+  // 7 — década
+  if(d.topDec){cards.push({theme:7,html:`<div class="wkick">Viajaste sobre todo a</div><div class="whero" style="font-size:clamp(46px,14vw,80px)">${d.topDec[0]}s</div><div class="wsub">tu década favorita</div><div class="wnote">${d.topDec[1]} de tus discos salieron en esos años.</div>`});}
+  // 8 — calificaciones
+  cards.push({theme:2,html:`<div class="wkick">Como crítico</div><div class="whero" style="font-size:clamp(56px,16vw,92px)">${d.avg?d.avg.toFixed(1):'—'}</div><div class="wsub">★ promedio</div><div class="wnote">${d.fiveStars?`Le diste 5 estrellas a <b>${d.fiveStars}</b> ${plural(d.fiveStars,'disco')}`:'Aún no calificaste discos este año'}${d.favs?` y marcaste <b>${d.favs}</b> como ${plural(d.favs,'favorito')}`:''}.</div>`});
+  // 9 — cierre
+  const line=d.star?`${esc(d.star.title)} de ${esc(d.star.artist)}`:'tu música';
+  cards.push({theme:0,final:true,html:`<div class="wkick">Discoteca ${d.year}</div><div class="wsub" style="font-size:clamp(24px,7vw,34px)">${d.count} ${plural(d.count,'disco')} · ${d.artists.length} ${plural(d.artists.length,'artista')}</div><div class="wnote">Tu año sonó a <b>${d.genres.length?esc(d.genres[0][0]):'buena música'}</b>, con <b>${line}</b> a la cabeza. ¡Gracias por escuchar!</div>`,data:d});
+  return cards;
+}
+
+function openWrapped(year){
+  const d=buildWrapped(year);
+  if(!d.count){toast('No hay discos escuchados en '+year);return;}
+  wState.cards=wrappedCards(d);wState.idx=0;wState.paused=false;wState.year=year;wState.d=d;
+  const bars=$('#wbars');bars.innerHTML=wState.cards.map(()=>`<div class="b"><i></i></div>`).join('');
+  const wc=$('#wcards');wc.innerHTML=wState.cards.map((c,i)=>`<div class="wcard wtheme${c.theme}" data-i="${i}">${c.html}</div>`).join('');
+  $('#wscrim').classList.add('open');document.body.style.overflow='hidden';
+  showWCard(0);
+}
+function clearWTimer(){if(wState.timer){clearTimeout(wState.timer);wState.timer=null;}}
+function showWCard(i){
+  if(i<0)i=0;
+  if(i>=wState.cards.length){closeWrapped();return;}
+  wState.idx=i;clearWTimer();
+  const cards=document.querySelectorAll('.wcard');
+  cards.forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
+  const bars=document.querySelectorAll('#wbars .b');
+  bars.forEach((b,bi)=>{b.classList.remove('active','done');const fill=b.querySelector('i');fill.style.animation='none';
+    if(bi<i)b.classList.add('done');else if(bi===i){void b.offsetWidth;b.classList.add('active');fill.style.animationName='wfill';fill.style.animationDuration='5.5s';}});
+  const card=wState.cards[i];
+  const foot=$('#wfoot');
+  if(card.final){foot.style.display='flex';foot.innerHTML=`<button id="w-save">⬇ Guardar imagen</button>${navigator.share?'<button class="solid" id="w-share">Compartir</button>':'<button class="solid" id="w-again">↺ Ver de nuevo</button>'}`;
+    const sv=$('#w-save');if(sv)sv.onclick=()=>saveWrappedImage(card.data);
+    const sh=$('#w-share');if(sh)sh.onclick=()=>shareWrapped(card.data);
+    const ag=$('#w-again');if(ag)ag.onclick=()=>showWCard(0);
+  }else foot.style.display='none';
+  if(!card.final && !wState.paused){wState.timer=setTimeout(()=>showWCard(i+1),5500);}
+}
+function wNext(){showWCard(wState.idx+1);}
+function wPrev(){showWCard(wState.idx-1);}
+function closeWrapped(){clearWTimer();$('#wscrim').classList.remove('open');document.body.style.overflow='';}
+
+function shareWrapped(d){
+  const txt=`Mi Discoteca Wrapped ${d.year}: ${d.count} discos, ${d.artists.length} artistas. Disco del año: ${d.star?d.star.title+' — '+d.star.artist:''}. Género estrella: ${d.genres.length?d.genres[0][0]:''}.`;
+  if(navigator.share){navigator.share({title:'Discoteca Wrapped '+d.year,text:txt}).catch(()=>{});}
+  else{try{navigator.clipboard.writeText(txt);toast('Resumen copiado');}catch(e){}}
+}
+function saveWrappedImage(d){
+  const cv=$('#wcanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2b1f0e');g.addColorStop(.55,'#7a3d12');g.addColorStop(1,'#c07a1c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.textAlign='center';
+  ctx.font='600 46px Inter,sans-serif';ctx.globalAlpha=.9;ctx.fillText('DISCOTECA WRAPPED',W/2,180);ctx.globalAlpha=1;
+  ctx.font='800 230px "Bricolage Grotesque",Inter,sans-serif';ctx.fillText(String(d.year),W/2,440);
+  // bloques de datos
+  const rows=[['Discos escuchados',String(d.count)],['Artistas',String(d.artists.length)],
+    ['Escuchas totales',String(d.plays)],['Calificación media',d.avg?d.avg.toFixed(1)+' ★':'—']];
+  let y=720;ctx.textAlign='left';
+  rows.forEach(r=>{ctx.globalAlpha=.85;ctx.font='500 42px Inter,sans-serif';ctx.fillText(r[0],120,y);
+    ctx.globalAlpha=1;ctx.textAlign='right';ctx.font='800 60px "Bricolage Grotesque",Inter,sans-serif';ctx.fillText(r[1],W-120,y);
+    ctx.textAlign='left';y+=130;});
+  // disco del año
+  y+=20;ctx.globalAlpha=.85;ctx.font='500 42px Inter,sans-serif';ctx.fillText('DISCO DEL AÑO',120,y);y+=80;
+  ctx.globalAlpha=1;ctx.font='800 64px "Bricolage Grotesque",Inter,sans-serif';
+  const title=d.star?d.star.title:'—';wrapText(ctx,title,120,y,W-240,72);y+=ctx._lines*78+6;
+  ctx.globalAlpha=.9;ctx.font='500 44px Inter,sans-serif';ctx.fillText(d.star?d.star.artist:'',120,y);
+  // género
+  if(d.genres.length){y+=130;ctx.globalAlpha=.85;ctx.font='500 42px Inter,sans-serif';ctx.fillText('SONIDO DEL AÑO',120,y);y+=80;
+    ctx.globalAlpha=1;ctx.font='800 64px "Bricolage Grotesque",Inter,sans-serif';ctx.fillText(d.genres[0][0],120,y);}
+  // marca
+  ctx.globalAlpha=.8;ctx.textAlign='center';ctx.font='600 40px Inter,sans-serif';ctx.fillText('Discoteca · tu bitácora de discos',W/2,H-90);
+  ctx.globalAlpha=1;
+  cv.toBlob(b=>{const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='discoteca-wrapped-'+d.year+'.png';a.click();URL.revokeObjectURL(url);toast('Imagen guardada');},'image/png');
+}
+function wrapText(ctx,text,x,y,maxW,lh){const words=String(text).split(' ');let line='',n=0;ctx._lines=0;
+  for(let i=0;i<words.length;i++){const test=line+words[i]+' ';if(ctx.measureText(test).width>maxW&&i>0){ctx.fillText(line.trim(),x,y+n*lh);line=words[i]+' ';n++;}else line=test;}
+  ctx.fillText(line.trim(),x,y+n*lh);ctx._lines=n+1;}
 
 /* ---------- render raíz ---------- */
 function render(){
@@ -844,6 +1052,20 @@ $('#sync').onclick=()=>{if(syncStatus==='syncing')return;if(!drive.clientId)open
 
 $('#scrim').onclick=e=>{if(e.target===$('#scrim'))closeModal();};
 $('#drive-scrim').onclick=e=>{if(e.target===$('#drive-scrim'))closeDriveModal();};
+
+/* Wrapped: navegación */
+$('#wclose').onclick=closeWrapped;
+// mantener presionado = pausa; toque corto = navegar
+let wHold=null,wWasHold=false;
+function wPause(){wWasHold=true;wState.paused=true;clearWTimer();const b=document.querySelector('#wbars .b.active i');if(b)b.style.animationPlayState='paused';}
+function wResume(){if(!wState.paused)return;wState.paused=false;const card=wState.cards[wState.idx];const b=document.querySelector('#wbars .b.active i');if(b)b.style.animationPlayState='running';if(card&&!card.final)wState.timer=setTimeout(()=>showWCard(wState.idx+1),2500);}
+[['#wprev',wPrev],['#wnext',wNext]].forEach(([sel,fn])=>{const el=$(sel);
+  el.addEventListener('pointerdown',()=>{wWasHold=false;wHold=setTimeout(wPause,300);});
+  el.addEventListener('pointerup',()=>{clearTimeout(wHold);if(wWasHold){wResume();}else{fn();}});
+  el.addEventListener('pointercancel',()=>{clearTimeout(wHold);wResume();});
+});
+document.addEventListener('keydown',e=>{if(!$('#wscrim').classList.contains('open'))return;if(e.key==='ArrowRight')wNext();else if(e.key==='ArrowLeft')wPrev();else if(e.key==='Escape'){closeWrapped();}});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDriveModal();closeResults();menu.classList.remove('open');}});
 
 syncControlsFromSettings();
