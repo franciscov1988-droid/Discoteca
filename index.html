@@ -261,6 +261,33 @@
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+  /* ---------- OCR desde captura ---------- */
+  .btn.shot{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:7px}
+  .btn.shot:hover{border-color:var(--accent);background:var(--surface)}
+  .btn.shot svg{width:17px;height:17px}
+  .ocr-progress{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);border-radius:11px;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+  .ocr-queue{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--surface-2);padding:4px 11px;border-radius:20px}
+  .ocr-thumb{width:100%;max-height:200px;object-fit:contain;background:#000;border-radius:10px;border:1px solid var(--line-soft)}
+  .ocr-lines{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .ocr-chip{padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ocr-chip:hover{border-color:var(--accent)}
+  .ocr-field-row{display:flex;gap:8px;align-items:flex-end}
+  .ocr-field-row .grp{flex:1}
+  .ocr-assign{display:flex;gap:6px}
+  .ocr-assign button{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:11.5px;font-weight:600;color:var(--muted)}
+  .ocr-assign button:hover{border-color:var(--accent)}
+  .match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:4px}
+  .match-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);text-align:left;padding-bottom:7px;position:relative}
+  .match-card:hover{border-color:var(--accent)}
+  .match-card.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(192,122,28,.3)}
+  .match-card.sel::after{content:"✓";position:absolute;top:6px;right:6px;width:20px;height:20px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .match-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surface-2)}
+  .match-card b{display:block;font-size:11.5px;font-weight:600;margin:6px 8px 1px;line-height:1.2;-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}
+  .match-card i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  details.ocr-raw{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--surface-2);font-size:13px;margin-bottom:14px}
+  details.ocr-raw summary{cursor:pointer;font-weight:600;color:var(--muted)}
+  details.ocr-raw pre{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px;margin-top:8px;color:var(--ink);max-height:140px;overflow:auto}
+
   /* ---------- Wrapped (resumen anual estilo historia) ---------- */
   .wrapped-cta{background:linear-gradient(120deg,#2b1f0e,#7a3d12 55%,#c07a1c);border:none;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:flex;align-items:center;gap:16px;width:100%;text-align:left;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
   .wrapped-cta:hover{filter:brightness(1.06)}
@@ -333,7 +360,7 @@
         <small>Nube</small><button id="m-drive">☁️ Google Drive (sincronizar)</button>
         <div class="sep"></div><small>Respaldo local</small>
         <button id="m-export">📤 Exportar a JSON</button><button id="m-import">📥 Importar desde JSON</button>
-        <div class="sep"></div><small>Agregar</small><button id="m-manual">✍️ Agregar disco manualmente</button>
+        <div class="sep"></div><small>Agregar</small><button id="m-shot">📷 Agregar desde captura(s)</button><button id="m-manual">✍️ Agregar disco manualmente</button>
         <div class="sep"></div><button id="m-clear" style="color:#b23b3b">🗑️ Borrar toda la colección</button>
       </div>
     </div>
@@ -349,6 +376,10 @@
         <div class="field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input id="q" placeholder="Ej. Rubber Soul  ·  Buena Vista Social Club  ·  OK Computer" autocomplete="off"></div>
         <button class="btn" id="go">Buscar</button>
+      </div>
+      <div class="srch-opts">
+        <button class="btn shot mini" id="shot-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Desde captura del reproductor</button>
+        <span style="font-size:12px;color:var(--muted)">Sube una o varias y la app lee artista y álbum</span>
       </div>
       <div class="srch-opts">
         <span>Motor de búsqueda:</span>
@@ -404,6 +435,8 @@
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="scrim" id="drive-scrim"><div class="modal" id="drive-modal"></div></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
+<input type="file" id="shot-file" accept="image/*" multiple hidden>
+<div class="scrim" id="ocr-scrim"><div class="modal" id="ocr-modal"></div></div>
 
 <div class="wscrim" id="wscrim">
   <div class="wstage">
@@ -561,6 +594,168 @@ function openManual(t){
     plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO(),_isNew:true},true);
 }
 function starsHTML(r){let h='';for(let i=1;i<=5;i++)h+=i<=r?'<b>★</b>':'★';return h;}
+
+/* ============================================================
+   OCR DESDE CAPTURA DEL REPRODUCTOR
+   Lee el texto de la imagen (Tesseract.js), propone artista y
+   álbum, busca en los motores y deja confirmar/corregir.
+   ============================================================ */
+let tessLoading=null;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(tessLoading)return tessLoading;
+  tessLoading=new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+    s.onload=()=>resolve();s.onerror=()=>reject(new Error('No se pudo cargar el lector de texto'));
+    document.head.appendChild(s);
+  });
+  return tessLoading;
+}
+// escala la imagen a un ancho manejable para OCR y la devuelve como dataURL + líneas luego
+function fileToScaled(file,maxW){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const scale=Math.min(1,maxW/img.width);
+      const w=Math.round(img.width*scale),h=Math.round(img.height*scale);
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('imagen inválida'));};
+    img.src=url;
+  });
+}
+// limpia y descarta líneas de interfaz típicas del reproductor
+const OCR_NOISE=/^(reproduciendo|now playing|en reproducción|aleatorio|shuffle|repeat|repetir|cola|queue|siguiente|next|anterior|previous|lyrics|letra|álbum|album|artist[a]?|canción|song|pista|track|favoritos?|descargad[oa]s?|sin conexión|offline|wifi|bluetooth|spotify|youtube music|apple music|deezer|tidal|amazon music)$/i;
+const OCR_TIME=/^\d{1,2}:\d{2}(\s*[\/\-]\s*\d{1,2}:\d{2})?$/;
+function cleanOcrLines(lines){
+  return lines.map(l=>({text:(l.text||'').replace(/\s+/g,' ').trim(),h:l.bbox?(l.bbox.y1-l.bbox.y0):0}))
+    .filter(l=>l.text.length>1 && !OCR_TIME.test(l.text) && !OCR_NOISE.test(l.text) && !/^[\d\s:.\-+%]+$/.test(l.text));
+}
+// adivina álbum (línea más grande) y artista (siguiente más grande distinta)
+function guessFields(lines){
+  if(!lines.length)return{album:'',artist:''};
+  const byH=lines.slice().sort((a,b)=>b.h-a.h);
+  const album=byH[0].text;
+  let artist='';
+  for(const l of byH){if(l.text!==album){artist=l.text;break;}}
+  return{album,artist};
+}
+
+let ocrQueue=[],ocrPos=0,ocrDraft=null;
+function startOcrFlow(files){
+  ocrQueue=Array.from(files);ocrPos=0;
+  if(!ocrQueue.length)return;
+  openOcrModal();processOcrItem();
+}
+function openOcrModal(){$('#ocr-scrim').classList.add('open');document.body.style.overflow='hidden';}
+function closeOcrModal(){$('#ocr-scrim').classList.remove('open');document.body.style.overflow='';ocrQueue=[];ocrDraft=null;}
+function ocrSkip(){ocrPos++;if(ocrPos>=ocrQueue.length){closeOcrModal();toast('Capturas procesadas');}else processOcrItem();}
+
+async function processOcrItem(){
+  const file=ocrQueue[ocrPos];const m=$('#ocr-modal');const n=ocrQueue.length;
+  const qtag=n>1?`<span class="ocr-queue">${ocrPos+1} de ${n}</span>`:'';
+  let dataUrl='';
+  try{dataUrl=await fileToScaled(file,1500);}catch(e){ocrSkip();return;}
+  m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><div style="font-family:var(--font-display);font-weight:700;font-size:18px;flex:1">Leer captura</div>${qtag}</div>
+  <div class="mbody">
+    <img class="ocr-thumb" src="${dataUrl}" alt="captura" style="margin-bottom:14px">
+    <div class="ocr-progress" id="ocr-prog"><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Leyendo el texto de la imagen…</div>
+  </div>
+  <div class="mfoot"><button class="btn ghost" id="ocr-cancel" style="margin-right:auto">Cancelar</button>${n>1?'<button class="btn ghost" id="ocr-skip">Omitir esta</button>':''}</div>`;
+  $('#ocr-cancel').onclick=closeOcrModal;
+  const sk=$('#ocr-skip');if(sk)sk.onclick=ocrSkip;
+
+  let lines=[],raw='';
+  try{
+    await loadTesseract();
+    const prog=$('#ocr-prog');
+    const res=await Tesseract.recognize(dataUrl,'spa+eng',{logger:msg=>{if(prog&&msg.status==='recognizing text')prog.innerHTML='<span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Leyendo el texto… '+Math.round(msg.progress*100)+'%';}});
+    raw=(res.data&&res.data.text)||'';
+    lines=cleanOcrLines((res.data&&res.data.lines)||[]);
+  }catch(e){
+    // sin conexión o fallo de carga: permitir ingreso manual con la imagen a la vista
+    renderOcrReview(dataUrl,[],'', {album:'',artist:''},'No se pudo leer el texto automáticamente (¿sin conexión?). Escribe los datos a mano.');
+    return;
+  }
+  const guess=guessFields(lines);
+  renderOcrReview(dataUrl,lines,raw,guess,'');
+  // búsqueda automática con la mejor adivinanza
+  const term=(guess.artist+' '+guess.album).trim()||raw.replace(/\s+/g,' ').trim().slice(0,80);
+  if(term)runOcrSearch(term);
+}
+
+function renderOcrReview(dataUrl,lines,raw,guess,warn){
+  const m=$('#ocr-modal');const n=ocrQueue.length;
+  const qtag=n>1?`<span class="ocr-queue">${ocrPos+1} de ${n}</span>`:'';
+  ocrDraft={cover:'',year:'',releaseDate:'',genre:'',trackCount:null,provider:'manual',providerId:'',url:'',picked:false};
+  const chips=lines.length?`<label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin:2px 0 6px">Texto detectado — toca una línea para asignarla</label><div class="ocr-lines" id="ocr-lines">${lines.map((l,i)=>`<button class="ocr-chip" data-i="${i}" title="${esc(l.text)}">${esc(l.text)}</button>`).join('')}</div>`:'';
+  m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><div style="font-family:var(--font-display);font-weight:700;font-size:18px;flex:1">Revisar y confirmar</div>${qtag}</div>
+  <div class="mbody">
+    <img class="ocr-thumb" src="${dataUrl}" alt="captura" style="margin-bottom:12px">
+    ${warn?`<div class="note" style="color:var(--accent-deep);margin:0 0 12px">${esc(warn)}</div>`:''}
+    ${chips}
+    <div class="ocr-assign" id="ocr-assign" style="margin:12px 0 4px"><span style="font-size:12px;color:var(--muted);align-self:center">Asignar línea seleccionada a:</span><button data-t="artist">Artista</button><button data-t="album">Álbum</button></div>
+    <div class="row" style="margin-top:12px">
+      <div class="grp"><label>Artista / banda</label><input id="ocr-artist" value="${esc(guess.artist||'')}" placeholder="Artista"></div>
+      <div class="grp"><label>Álbum</label><input id="ocr-album" value="${esc(guess.album||'')}" placeholder="Título del disco"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin:2px 0 14px"><button class="btn ghost mini" id="ocr-research">🔎 Buscar coincidencias</button></div>
+    <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">Coincidencias — toca la correcta</label>
+    <div id="ocr-matches"><div class="note" style="margin:0">Escribe o corrige los datos y toca “Buscar coincidencias”.</div></div>
+    ${raw?`<details class="ocr-raw" style="margin-top:14px"><summary>Ver texto completo detectado</summary><pre>${esc(raw)}</pre></details>`:''}
+  </div>
+  <div class="mfoot"><button class="btn ghost" id="ocr-cancel" style="margin-right:auto">Cancelar</button>${n>1?'<button class="btn ghost" id="ocr-skip">Omitir</button>':''}<button class="btn" id="ocr-save">Guardar disco</button></div>`;
+
+  let selChip=null;
+  const linesEl=$('#ocr-lines');
+  if(linesEl)linesEl.querySelectorAll('.ocr-chip').forEach(c=>c.onclick=()=>{linesEl.querySelectorAll('.ocr-chip').forEach(x=>x.style.borderColor='');c.style.borderColor='var(--accent)';selChip=lines[+c.dataset.i].text;});
+  $('#ocr-assign').onclick=e=>{const b=e.target.closest('button');if(!b||!selChip)return;if(b.dataset.t==='artist')$('#ocr-artist').value=selChip;else $('#ocr-album').value=selChip;};
+  $('#ocr-research').onclick=()=>{const term=($('#ocr-artist').value+' '+$('#ocr-album').value).trim();if(term)runOcrSearch(term);else toast('Escribe artista o álbum');};
+  $('#ocr-cancel').onclick=closeOcrModal;
+  const sk=$('#ocr-skip');if(sk)sk.onclick=ocrSkip;
+  $('#ocr-save').onclick=ocrSaveCurrent;
+}
+
+async function runOcrSearch(term){
+  const box=$('#ocr-matches');if(!box)return;
+  box.innerHTML='<div class="note" style="margin:0"><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Buscando…</div>';
+  const which=$('#provider')?$('#provider').value:'auto';
+  let items=[],used='';
+  try{const r=await providerSearch(term,which);items=r.items;used=r.used;}catch(e){}
+  if(!items.length){box.innerHTML='<div class="note" style="margin:0">Sin coincidencias. Corrige los datos y busca otra vez, o guarda con lo que escribiste.</div>';return;}
+  ocrMatches=items.slice(0,9);
+  box.innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:7px">Fuente: ${esc(PROV_LABEL[used]||used)}</div><div class="match-grid">${ocrMatches.map((it,i)=>`<button class="match-card" data-i="${i}"><img src="${esc(it.cover||placeholder(it.title))}" loading="lazy" alt="" onerror="this.onerror=null;this.src='${placeholder(it.title)}'"><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></button>`).join('')}</div>`;
+  box.querySelectorAll('.match-card').forEach(el=>el.onclick=()=>pickOcrMatch(+el.dataset.i,el));
+}
+let ocrMatches=[];
+async function pickOcrMatch(i,el){
+  const it=ocrMatches[i];if(!it)return;
+  document.querySelectorAll('#ocr-matches .match-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  if(it.provider==='deezer'&&(!it.year||!it.genre)){try{Object.assign(it,await enrichDeezer(it.providerId));}catch(e){}}
+  $('#ocr-artist').value=it.artist||$('#ocr-artist').value;
+  $('#ocr-album').value=it.title||$('#ocr-album').value;
+  ocrDraft={cover:it.cover||'',year:it.year||'',releaseDate:it.releaseDate||'',genre:it.genre||'',trackCount:it.trackCount||null,provider:it.provider,providerId:it.providerId,url:it.url||'',picked:true};
+}
+function ocrSaveCurrent(){
+  const artist=$('#ocr-artist').value.trim(),album=$('#ocr-album').value.trim();
+  if(!album){toast('El disco necesita al menos un título');$('#ocr-album').focus();return;}
+  const d=ocrDraft||{};
+  const dup=state.albums.find(a=>a.title.toLowerCase()===album.toLowerCase()&&a.artist.toLowerCase()===artist.toLowerCase());
+  if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();dup.updatedAt=nowISO();toast('Ya existía — +1 escucha a '+album);}
+  else{state.albums.push({id:uid(),title:album,artist,cover:d.cover||'',year:d.year||'',releaseDate:d.releaseDate||'',
+    genre:d.genre||'',trackCount:d.trackCount||null,provider:d.provider||'ocr',providerId:d.providerId||'',url:d.url||'',
+    plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
+    toast('Disco guardado: '+album);}
+  state.page=1;save();render();scheduleSync();
+  ocrPos++;
+  if(ocrPos>=ocrQueue.length){closeOcrModal();toast(ocrQueue.length>1?'Capturas procesadas':'Listo');}
+  else processOcrItem();
+}
 
 /* ============================================================
    COLECCIÓN  (con buscador de bandas)
@@ -1045,6 +1240,9 @@ $('#m-install').onclick=async()=>{menu.classList.remove('open');if(deferredPromp
 $('#m-export').onclick=()=>{menu.classList.remove('open');exportJSON();};
 $('#m-import').onclick=()=>{menu.classList.remove('open');$('#file').click();};
 $('#m-manual').onclick=()=>{menu.classList.remove('open');openManual('');};
+$('#shot-btn').onclick=()=>$('#shot-file').click();
+$('#m-shot').onclick=()=>{menu.classList.remove('open');$('#shot-file').click();};
+$('#shot-file').onchange=e=>{if(e.target.files&&e.target.files.length)startOcrFlow(e.target.files);e.target.value='';};
 $('#m-clear').onclick=()=>{menu.classList.remove('open');if(state.albums.length&&confirm('Esto borrará los '+state.albums.length+' discos de tu colección'+(connected?' y también en Drive al sincronizar':'')+'. Se recomienda exportar antes. ¿Continuar?')){const t=nowISO();if(drive.clientId&&connected)state.deleted=state.deleted.concat(state.albums.map(a=>({id:a.id,at:t})));state.albums=[];save();render();scheduleSync();toast('Colección borrada');}};
 $('#file').onchange=e=>{if(e.target.files[0])importJSON(e.target.files[0]);e.target.value='';};
 
@@ -1052,6 +1250,7 @@ $('#sync').onclick=()=>{if(syncStatus==='syncing')return;if(!drive.clientId)open
 
 $('#scrim').onclick=e=>{if(e.target===$('#scrim'))closeModal();};
 $('#drive-scrim').onclick=e=>{if(e.target===$('#drive-scrim'))closeDriveModal();};
+$('#ocr-scrim').onclick=e=>{if(e.target===$('#ocr-scrim'))closeOcrModal();};
 
 /* Wrapped: navegación */
 $('#wclose').onclick=closeWrapped;
@@ -1066,7 +1265,7 @@ function wResume(){if(!wState.paused)return;wState.paused=false;const card=wStat
 });
 document.addEventListener('keydown',e=>{if(!$('#wscrim').classList.contains('open'))return;if(e.key==='ArrowRight')wNext();else if(e.key==='ArrowLeft')wPrev();else if(e.key==='Escape'){closeWrapped();}});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDriveModal();closeResults();menu.classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDriveModal();closeOcrModal();closeResults();menu.classList.remove('open');}});
 
 syncControlsFromSettings();
 render();
