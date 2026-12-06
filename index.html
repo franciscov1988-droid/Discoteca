@@ -601,32 +601,39 @@ function starsHTML(r){let h='';for(let i=1;i<=5;i++)h+=i<=r?'<b>★</b>':'★';r
    álbum, busca en los motores y deja confirmar/corregir.
    ============================================================ */
 let tessLoading=null;
+const TESS_VER='5.1.1';
 function loadTesseract(){
   if(window.Tesseract)return Promise.resolve();
   if(tessLoading)return tessLoading;
   tessLoading=new Promise((resolve,reject)=>{
     const s=document.createElement('script');
-    s.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
-    s.onload=()=>resolve();s.onerror=()=>reject(new Error('No se pudo cargar el lector de texto'));
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@'+TESS_VER+'/dist/tesseract.min.js';
+    s.onload=()=>resolve();
+    s.onerror=()=>{tessLoading=null;reject(new Error('No se pudo cargar el lector de texto'));};
     document.head.appendChild(s);
   });
   return tessLoading;
 }
-// escala la imagen a un ancho manejable para OCR y la devuelve como dataURL + líneas luego
-function fileToScaled(file,maxW){
+// decodifica el archivo a un <img>; devuelve el elemento y su object URL (para previsualizar)
+function decodeImage(file){
   return new Promise((resolve,reject)=>{
-    const img=new Image();const url=URL.createObjectURL(file);
-    img.onload=()=>{
-      const scale=Math.min(1,maxW/img.width);
-      const w=Math.round(img.width*scale),h=Math.round(img.height*scale);
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      c.getContext('2d').drawImage(img,0,0,w,h);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/png'));
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('imagen inválida'));};
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{ if(!img.naturalWidth||!img.naturalHeight){URL.revokeObjectURL(url);reject(new Error('dim0'));} else resolve({img,url}); };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('decode'));};
     img.src=url;
   });
+}
+// escala a un ancho manejable para OCR y devuelve un Blob PNG (o null si no se pudo)
+async function scaleForOcr(img,maxW){
+  try{
+    const scale=Math.min(1,maxW/img.naturalWidth);
+    const w=Math.round(img.naturalWidth*scale),h=Math.round(img.naturalHeight*scale);
+    if(!w||!h)return null;
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+    return await new Promise(res=>{try{c.toBlob(b=>res(b),'image/png',.92);}catch(e){res(null);}});
+  }catch(e){return null;}
 }
 // limpia y descarta líneas de interfaz típicas del reproductor
 const OCR_NOISE=/^(reproduciendo|now playing|en reproducción|aleatorio|shuffle|repeat|repetir|cola|queue|siguiente|next|anterior|previous|lyrics|letra|álbum|album|artist[a]?|canción|song|pista|track|favoritos?|descargad[oa]s?|sin conexión|offline|wifi|bluetooth|spotify|youtube music|apple music|deezer|tidal|amazon music)$/i;
@@ -645,45 +652,54 @@ function guessFields(lines){
   return{album,artist};
 }
 
-let ocrQueue=[],ocrPos=0,ocrDraft=null;
+let ocrQueue=[],ocrPos=0,ocrDraft=null,ocrUrls=[];
 function startOcrFlow(files){
-  ocrQueue=Array.from(files);ocrPos=0;
-  if(!ocrQueue.length)return;
+  ocrQueue=Array.from(files).filter(f=>f&&(f.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif|gif|bmp)$/i.test(f.name||'')));
+  ocrPos=0;
+  if(!ocrQueue.length){toast('No se recibieron imágenes válidas');return;}
   openOcrModal();processOcrItem();
 }
 function openOcrModal(){$('#ocr-scrim').classList.add('open');document.body.style.overflow='hidden';}
-function closeOcrModal(){$('#ocr-scrim').classList.remove('open');document.body.style.overflow='';ocrQueue=[];ocrDraft=null;}
+function revokeOcrUrls(){ocrUrls.forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}});ocrUrls=[];}
+function closeOcrModal(){$('#ocr-scrim').classList.remove('open');document.body.style.overflow='';ocrQueue=[];ocrDraft=null;revokeOcrUrls();}
 function ocrSkip(){ocrPos++;if(ocrPos>=ocrQueue.length){closeOcrModal();toast('Capturas procesadas');}else processOcrItem();}
 
 async function processOcrItem(){
   const file=ocrQueue[ocrPos];const m=$('#ocr-modal');const n=ocrQueue.length;
   const qtag=n>1?`<span class="ocr-queue">${ocrPos+1} de ${n}</span>`:'';
-  let dataUrl='';
-  try{dataUrl=await fileToScaled(file,1500);}catch(e){ocrSkip();return;}
+  revokeOcrUrls();
+  // Previsualización: SIEMPRE la imagen original (más fiable, incluso HEIC en iOS)
+  const previewUrl=URL.createObjectURL(file);ocrUrls.push(previewUrl);
   m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><div style="font-family:var(--font-display);font-weight:700;font-size:18px;flex:1">Leer captura</div>${qtag}</div>
   <div class="mbody">
-    <img class="ocr-thumb" src="${dataUrl}" alt="captura" style="margin-bottom:14px">
+    <img class="ocr-thumb" src="${previewUrl}" alt="captura" style="margin-bottom:14px" onerror="this.style.display='none'">
     <div class="ocr-progress" id="ocr-prog"><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Leyendo el texto de la imagen…</div>
   </div>
   <div class="mfoot"><button class="btn ghost" id="ocr-cancel" style="margin-right:auto">Cancelar</button>${n>1?'<button class="btn ghost" id="ocr-skip">Omitir esta</button>':''}</div>`;
   $('#ocr-cancel').onclick=closeOcrModal;
-  const sk=$('#ocr-skip');if(sk)sk.onclick=ocrSkip;
+  let sk=$('#ocr-skip');if(sk)sk.onclick=ocrSkip;
+
+  // Fuente para OCR: intentar escalar; si falla, usar el archivo original tal cual
+  let ocrSource=file;
+  try{const {img}=await decodeImage(file);const blob=await scaleForOcr(img,1600);if(blob)ocrSource=blob;}catch(e){/* seguimos con el archivo original */}
 
   let lines=[],raw='';
   try{
     await loadTesseract();
     const prog=$('#ocr-prog');
-    const res=await Tesseract.recognize(dataUrl,'spa+eng',{logger:msg=>{if(prog&&msg.status==='recognizing text')prog.innerHTML='<span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Leyendo el texto… '+Math.round(msg.progress*100)+'%';}});
+    const logger=msg=>{if(prog&&msg.status==='recognizing text')prog.innerHTML='<span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Leyendo el texto… '+Math.round(msg.progress*100)+'%';};
+    let res;
+    try{res=await Tesseract.recognize(ocrSource,'spa+eng',{logger});}
+    catch(e1){res=await Tesseract.recognize(ocrSource,'eng',{logger});} // reintento solo inglés si falla el idioma combinado
     raw=(res.data&&res.data.text)||'';
     lines=cleanOcrLines((res.data&&res.data.lines)||[]);
   }catch(e){
-    // sin conexión o fallo de carga: permitir ingreso manual con la imagen a la vista
-    renderOcrReview(dataUrl,[],'', {album:'',artist:''},'No se pudo leer el texto automáticamente (¿sin conexión?). Escribe los datos a mano.');
+    renderOcrReview(previewUrl,[],'', {album:'',artist:''},'No se pudo leer el texto automáticamente (revisa tu conexión). Puedes escribir los datos a mano y buscar.');
     return;
   }
   const guess=guessFields(lines);
-  renderOcrReview(dataUrl,lines,raw,guess,'');
-  // búsqueda automática con la mejor adivinanza
+  const warn=(!lines.length)?'No se detectó texto legible en esta imagen. Escribe los datos a mano o prueba con una captura más nítida.':'';
+  renderOcrReview(previewUrl,lines,raw,guess,warn);
   const term=(guess.artist+' '+guess.album).trim()||raw.replace(/\s+/g,' ').trim().slice(0,80);
   if(term)runOcrSearch(term);
 }
