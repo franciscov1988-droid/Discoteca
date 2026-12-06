@@ -6,7 +6,7 @@
    - Todo lo de otros dominios (Google Fonts, GIS/OAuth, iTunes, Deezer,
      MusicBrainz, Last.fm, Google Drive) NO se intercepta: pasa directo a la red.
 */
-const CACHE = 'discoteca-v5';
+const CACHE = 'discoteca-v7';
 const ASSETS = [
   './',
   './index.html',

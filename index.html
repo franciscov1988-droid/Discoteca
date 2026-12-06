@@ -261,6 +261,32 @@
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+  /* ---------- Agregar rápido / bandeja de pendientes ---------- */
+  .quickadd{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .quickadd .qa-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+  .quickadd .qa-top b{font-size:14px;font-weight:700}
+  .quickadd .qa-top .qa-hint{font-size:12px;color:var(--muted)}
+  .pend-btn{display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600;color:var(--ink)}
+  .pend-btn:hover{border-color:var(--accent)}
+  .pend-btn .badge-n{background:var(--accent);color:#fff;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700}
+  .qa-row{display:flex;gap:8px;flex-wrap:wrap}
+  .qa-row input{flex:1;min-width:200px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+  .qa-row input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(192,122,28,.14)}
+  .offline-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+  .offline-dot .dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+  .offline-dot.off .dot{background:#b23b3b}
+
+  .pend-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .pend-item .pi-main{flex:1;min-width:0}
+  .pend-item .pi-main b{font-size:14.5px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pend-item .pi-main span{font-size:12.5px;color:var(--muted)}
+  .pend-item .pi-state{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .pi-state.ok{background:rgba(63,125,84,.14);color:var(--good)}
+  .pi-state.err{background:#fbeaea;color:#b23b3b}
+  .pend-item .pi-x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);color:var(--muted);font-size:16px;flex:none}
+  .pend-item .pi-x:hover{border-color:#b23b3b;color:#b23b3b}
+  .pend-empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:14px}
+
   /* ---------- OCR desde captura ---------- */
   .btn.shot{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:7px}
   .btn.shot:hover{border-color:var(--accent);background:var(--surface)}
@@ -381,6 +407,18 @@
         <button class="btn shot mini" id="shot-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Desde captura del reproductor</button>
         <span style="font-size:12px;color:var(--muted)">Sube una o varias y la app lee artista y álbum</span>
       </div>
+
+      <div class="quickadd">
+        <div class="qa-top">
+          <div><b>⚡ Apunte rápido</b> <span class="qa-hint">— funciona sin conexión; los datos se buscan después</span></div>
+          <button class="pend-btn" id="pend-open">🕗 Pendientes <span class="badge-n" id="pend-count">0</span></button>
+        </div>
+        <div class="qa-row">
+          <input id="qa-input" placeholder="Artista - Álbum   (ej. Chevelle - NIRATIAS)" autocomplete="off">
+          <button class="btn" id="qa-add">Apuntar</button>
+        </div>
+        <div style="margin-top:8px"><span class="offline-dot" id="net-dot"><span class="dot"></span><span id="net-txt">En línea</span></span></div>
+      </div>
       <div class="srch-opts">
         <span>Motor de búsqueda:</span>
         <select id="provider" class="sel2">
@@ -437,6 +475,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <input type="file" id="shot-file" accept="image/*" multiple hidden>
 <div class="scrim" id="ocr-scrim"><div class="modal" id="ocr-modal"></div></div>
+<div class="scrim" id="pend-scrim"><div class="modal" id="pend-modal"></div></div>
 
 <div class="wscrim" id="wscrim">
   <div class="wstage">
@@ -473,11 +512,11 @@ function load(){
     const albums=Array.isArray(d.albums)?d.albums:[];
     albums.forEach(a=>{if(!a.updatedAt)a.updatedAt=a.addedAt||new Date().toISOString();if(typeof a.plays!=='number')a.plays=(a.status==='listened'?1:0);});
     return{albums,settings:Object.assign({annualGoal:50,updatedAt:'',defaultProvider:'auto',lastfmKey:''},d.settings||{}),
-      deleted:Array.isArray(d.deleted)?d.deleted:[],view:'col',filter:'all',sort:'added',query:'',page:1};
+      deleted:Array.isArray(d.deleted)?d.deleted:[],pending:Array.isArray(d.pending)?d.pending:[],view:'col',filter:'all',sort:'added',query:'',page:1};
   }}catch(e){}
-  return{albums:[],settings:{annualGoal:50,updatedAt:'',defaultProvider:'auto',lastfmKey:''},deleted:[],view:'col',filter:'all',sort:'added',query:'',page:1};
+  return{albums:[],settings:{annualGoal:50,updatedAt:'',defaultProvider:'auto',lastfmKey:''},deleted:[],pending:[],view:'col',filter:'all',sort:'added',query:'',page:1};
 }
-function save(){localStorage.setItem(LS_KEY,JSON.stringify({albums:state.albums,settings:state.settings,deleted:state.deleted}));}
+function save(){localStorage.setItem(LS_KEY,JSON.stringify({albums:state.albums,settings:state.settings,deleted:state.deleted,pending:state.pending}));}
 function loadDrive(){try{return JSON.parse(localStorage.getItem(DRIVE_KEY))||{};}catch(e){return{};}}
 function saveDrive(){localStorage.setItem(DRIVE_KEY,JSON.stringify(drive));}
 
@@ -793,6 +832,148 @@ function ocrSaveCurrent(){
   ocrPos++;
   if(ocrPos>=ocrQueue.length){closeOcrModal();toast(ocrQueue.length>1?'Capturas procesadas':'Listo');}
   else processOcrItem();
+}
+
+/* ============================================================
+   APUNTE RÁPIDO + BANDEJA DE PENDIENTES (offline)
+   Apuntas artista/álbum sin conexión; al volver online la app
+   busca los datos en los motores y los guarda (y sincroniza).
+   ============================================================ */
+function splitArtistAlbum(raw){
+  const p=parseCombined(raw);                 // "Artista - Álbum (Año)"
+  if(p)return{artist:p.artist,album:p.album,year:p.year||''};
+  return{artist:'',album:raw.trim(),year:''}; // sin guion: lo tratamos como texto de búsqueda
+}
+function quickAdd(){
+  const inp=$('#qa-input');const raw=(inp.value||'').trim();
+  if(!raw){inp.focus();return;}
+  const {artist,album,year}=splitArtistAlbum(raw);
+  state.pending=state.pending||[];
+  state.pending.push({id:uid(),raw,artist,album,year,createdAt:nowISO(),status:'pendiente'});
+  save();updatePendCount();inp.value='';inp.focus();scheduleSync();
+  toast('Apuntado ('+state.pending.length+' pendiente'+(state.pending.length!==1?'s':'')+')');
+}
+function updatePendCount(){
+  const n=(state.pending||[]).length;
+  const el=$('#pend-count');if(el)el.textContent=n;
+  const b=$('#pend-open');if(b)b.style.opacity=n?'1':'.7';
+}
+function updateNetDot(){
+  const on=navigator.onLine;const d=$('#net-dot'),t=$('#net-txt');
+  if(d)d.classList.toggle('off',!on);if(t)t.textContent=on?'En línea':'Sin conexión';
+}
+
+function openPendModal(){renderPendModal();$('#pend-scrim').classList.add('open');document.body.style.overflow='hidden';}
+function closePendModal(){$('#pend-scrim').classList.remove('open');document.body.style.overflow='';}
+function renderPendModal(){
+  const m=$('#pend-modal');const list=state.pending||[];const online=navigator.onLine;
+  const rows=list.length?list.map(p=>{
+    const st=p.status==='error'?'<span class="pi-state err">sin datos</span>':'';
+    return `<div class="pend-item" data-review="${p.id}" role="button" tabindex="0" title="Revisar y confirmar"><div class="pi-main"><b>${esc(p.album||p.raw)}</b><span>${esc(p.artist||'artista por confirmar')}${p.year?' · '+esc(p.year):''}</span></div>${st}<button class="pi-x" data-del="${p.id}" title="Eliminar">✕</button></div>`;
+  }).join(''):'<div class="pend-empty">No tienes apuntes pendientes.<br>Usa “⚡ Apunte rápido” para anotar discos sin conexión.</div>';
+  m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><div style="flex:1"><div style="font-family:var(--font-display);font-weight:700;font-size:18px">Pendientes por buscar</div><div style="font-size:12.5px;color:var(--muted)">${list.length} apunte${list.length!==1?'s':''} · ${online?'en línea':'sin conexión'}</div></div></div>
+  <div class="mbody">
+    ${list.length?'<div class="note" style="margin:0 0 12px">Toca un apunte para <b>revisar y confirmar</b> sus datos antes de guardarlo, o usa “Buscar y guardar todo” para hacerlo automáticamente.</div>':''}
+    ${!online&&list.length?'<div class="note" style="color:var(--accent-deep);margin:0 0 12px">Estás sin conexión. Cuando vuelvas a tener internet podrás buscar.</div>':''}
+    <div id="pend-list">${rows}</div>
+    <div id="pend-prog" style="margin-top:12px"></div>
+  </div>
+  <div class="mfoot">${list.length?'<button class="del" id="pend-clear" style="margin-right:auto">Vaciar</button>':'<span style="margin-right:auto"></span>'}<button class="btn ghost" id="pend-close">Cerrar</button>${list.length?`<button class="btn" id="pend-resolve"${online?'':' disabled style="opacity:.5"'}>Buscar y guardar todo</button>`:''}</div>`;
+  $('#pend-close').onclick=closePendModal;
+  const cl=$('#pend-clear');if(cl)cl.onclick=()=>{if(confirm('¿Vaciar todos los apuntes pendientes?')){state.pending=[];save();updatePendCount();scheduleSync();renderPendModal();}};
+  const rs=$('#pend-resolve');if(rs)rs.onclick=resolveAllPending;
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();state.pending=state.pending.filter(p=>p.id!==b.dataset.del);save();updatePendCount();scheduleSync();renderPendModal();});
+  m.querySelectorAll('[data-review]').forEach(el=>{el.onclick=()=>openPendReview(el.dataset.review);el.onkeydown=ev=>{if(ev.key==='Enter')openPendReview(el.dataset.review);};});
+}
+
+/* Revisar/confirmar un pendiente antes de guardarlo */
+let pendDraft=null,pendMatches=[],pendReviewId=null;
+function openPendReview(id){
+  const p=(state.pending||[]).find(x=>x.id===id);if(!p)return;
+  pendReviewId=id;
+  pendDraft={cover:'',year:p.year||'',releaseDate:'',genre:'',trackCount:null,provider:'manual',providerId:'',url:'',picked:false};
+  const m=$('#pend-modal');const online=navigator.onLine;
+  m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><button class="btn ghost mini" id="pr-back" style="margin-right:10px">‹ Volver</button><div style="font-family:var(--font-display);font-weight:700;font-size:18px;flex:1">Revisar y confirmar</div></div>
+  <div class="mbody">
+    <div class="row" style="margin-top:2px">
+      <div class="grp"><label>Artista / banda</label><input id="pr-artist" value="${esc(p.artist||'')}" placeholder="Artista"></div>
+      <div class="grp"><label>Álbum</label><input id="pr-album" value="${esc(p.album||p.raw||'')}" placeholder="Título del disco"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin:2px 0 14px;flex-wrap:wrap"><button class="btn ghost mini" id="pr-search">🔎 Buscar coincidencias</button><button class="btn ghost mini" id="pr-swap">⇄ Intercambiar</button></div>
+    <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">Coincidencias — toca la correcta</label>
+    <div id="pr-matches"><div class="note" style="margin:0">${online?'Buscando…':'Sin conexión: escribe los datos y guarda; podrás completar portada luego.'}</div></div>
+  </div>
+  <div class="mfoot"><button class="del" id="pr-del" style="margin-right:auto">Eliminar</button><button class="btn" id="pr-save">Guardar disco</button></div>`;
+  $('#pr-back').onclick=renderPendModal;
+  $('#pr-swap').onclick=()=>{const a=$('#pr-artist'),b=$('#pr-album');const t=a.value;a.value=b.value;b.value=t;};
+  $('#pr-search').onclick=()=>{const term=($('#pr-artist').value+' '+$('#pr-album').value).trim();if(term)runPendSearch(term);else toast('Escribe artista o álbum');};
+  $('#pr-del').onclick=()=>{state.pending=state.pending.filter(x=>x.id!==id);save();updatePendCount();scheduleSync();renderPendModal();};
+  $('#pr-save').onclick=()=>savePendReview(id);
+  if(online){const term=((p.artist?p.artist+' ':'')+(p.album||p.raw)).trim();if(term)runPendSearch(term);}
+}
+async function runPendSearch(term){
+  const box=$('#pr-matches');if(!box)return;
+  box.innerHTML='<div class="note" style="margin:0"><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Buscando…</div>';
+  const which=$('#provider')?$('#provider').value:'auto';
+  let items=[],used='';
+  try{const r=await providerSearch(term,which);items=r.items;used=r.used;}catch(e){}
+  if(!items.length){box.innerHTML='<div class="note" style="margin:0">Sin coincidencias. Corrige los datos y busca otra vez, o guarda con lo que escribiste.</div>';return;}
+  pendMatches=items.slice(0,9);
+  box.innerHTML=`<div style="font-size:12px;color:var(--muted);margin-bottom:7px">Fuente: ${esc(PROV_LABEL[used]||used)}</div><div class="match-grid">${pendMatches.map((it,i)=>`<button class="match-card" data-i="${i}"><img src="${esc(it.cover||placeholder(it.title))}" loading="lazy" alt="" onerror="this.onerror=null;this.src='${placeholder(it.title)}'"><b>${esc(it.title)}</b><i>${esc(it.artist)}</i></button>`).join('')}</div>`;
+  box.querySelectorAll('.match-card').forEach(el=>el.onclick=()=>pickPendMatch(+el.dataset.i,el));
+}
+async function pickPendMatch(i,el){
+  const it=pendMatches[i];if(!it)return;
+  document.querySelectorAll('#pr-matches .match-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
+  if(it.provider==='deezer'&&(!it.year||!it.genre)){try{Object.assign(it,await enrichDeezer(it.providerId));}catch(e){}}
+  $('#pr-artist').value=it.artist||$('#pr-artist').value;
+  $('#pr-album').value=it.title||$('#pr-album').value;
+  pendDraft={cover:it.cover||'',year:it.year||'',releaseDate:it.releaseDate||'',genre:it.genre||'',trackCount:it.trackCount||null,provider:it.provider,providerId:it.providerId,url:it.url||'',picked:true};
+}
+function savePendReview(id){
+  const artist=$('#pr-artist').value.trim(),album=$('#pr-album').value.trim();
+  if(!album){toast('El disco necesita al menos un título');$('#pr-album').focus();return;}
+  const d=pendDraft||{};
+  const dup=state.albums.find(a=>a.title.toLowerCase()===album.toLowerCase()&&a.artist.toLowerCase()===artist.toLowerCase());
+  if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();dup.updatedAt=nowISO();toast('Ya existía — +1 escucha a '+album);}
+  else{state.albums.push({id:uid(),title:album,artist,cover:d.cover||'',year:d.year||'',releaseDate:d.releaseDate||'',
+    genre:d.genre||'',trackCount:d.trackCount||null,provider:d.provider||'manual',providerId:d.providerId||'',url:d.url||'',
+    plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
+    toast('Guardado: '+album);}
+  state.pending=state.pending.filter(x=>x.id!==id);
+  state.page=1;save();updatePendCount();render();scheduleSync();
+  if((state.pending||[]).length)renderPendModal();else{closePendModal();}
+}
+async function resolveAllPending(){
+  if(!navigator.onLine){toast('Necesitas conexión para buscar');return;}
+  const list=(state.pending||[]).slice();if(!list.length)return;
+  const prog=$('#pend-prog');const which=$('#provider')?$('#provider').value:'auto';
+  let done=0,saved=0,failed=0;
+  const btn=$('#pend-resolve');if(btn){btn.disabled=true;btn.style.opacity='.6';}
+  for(const p of list){
+    done++;
+    if(prog)prog.innerHTML=`<div class="note" style="margin:0"><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Buscando ${done} de ${list.length}: ${esc(p.album||p.raw)}…</div>`;
+    const term=((p.artist?p.artist+' ':'')+(p.album||p.raw)).trim();
+    let it=null;
+    try{const r=await providerSearch(term,which);it=(r.items&&r.items[0])||null;}catch(e){}
+    if(it){
+      if(it.provider==='deezer'&&(!it.year||!it.genre)){try{Object.assign(it,await enrichDeezer(it.providerId));}catch(e){}}
+      const dup=state.albums.find(a=>a.title.toLowerCase()===(it.title||'').toLowerCase()&&a.artist.toLowerCase()===(it.artist||'').toLowerCase());
+      if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();dup.updatedAt=nowISO();}
+      else state.albums.push({id:uid(),title:it.title,artist:it.artist,cover:it.cover||'',year:it.year||p.year||'',releaseDate:it.releaseDate||'',
+        genre:it.genre||'',trackCount:it.trackCount||null,provider:it.provider,providerId:it.providerId,url:it.url||'',
+        plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
+      state.pending=state.pending.filter(x=>x.id!==p.id);saved++;
+    }else{
+      const pp=state.pending.find(x=>x.id===p.id);if(pp)pp.status='error';failed++;
+    }
+    save();
+  }
+  state.page=1;render();updatePendCount();scheduleSync();
+  if(prog)prog.innerHTML='';
+  renderPendModal();
+  toast(`${saved} guardado${saved!==1?'s':''}`+(failed?` · ${failed} sin coincidencia (revísalos a mano)`:''));
+  if(saved&&!failed)setTimeout(closePendModal,900);
 }
 
 /* ============================================================
@@ -1186,7 +1367,7 @@ async function uploadRemote(payload){
     const r=await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${b}`},body});
     drive.fileId=(await r.json()).id;saveDrive();}
 }
-function buildPayload(){return{app:'Discoteca',version:1,updatedAt:nowISO(),settings:state.settings,albums:state.albums,deleted:state.deleted};}
+function buildPayload(){return{app:'Discoteca',version:1,updatedAt:nowISO(),settings:state.settings,albums:state.albums,deleted:state.deleted,pending:state.pending};}
 function mergeRemote(remote){
   if(!remote||!Array.isArray(remote.albums))return;
   const byId={};state.albums.forEach(a=>byId[a.id]=a);
@@ -1194,6 +1375,8 @@ function mergeRemote(remote){
   remote.albums.forEach(ra=>{const la=byId[ra.id];if(!la)byId[ra.id]=ra;else if((ra.updatedAt||'')>(la.updatedAt||''))byId[ra.id]=ra;});
   state.albums=Object.values(byId).filter(a=>{const t=tomb[a.id];return!(t&&t>=(a.updatedAt||''));});
   state.deleted=Object.entries(tomb).map(([id,at])=>({id,at}));
+  // pendientes: unión por id (los ya resueltos se quitan localmente, así que basta unir los que falten)
+  if(Array.isArray(remote.pending)){const pid={};(state.pending||[]).forEach(p=>pid[p.id]=p);remote.pending.forEach(p=>{if(!pid[p.id])pid[p.id]=p;});state.pending=Object.values(pid);}
   if(remote.settings&&(remote.settings.updatedAt||'')>(state.settings.updatedAt||''))state.settings=Object.assign({},state.settings,remote.settings);
   save();
 }
@@ -1280,6 +1463,11 @@ $('#m-import').onclick=()=>{menu.classList.remove('open');$('#file').click();};
 $('#m-manual').onclick=()=>{menu.classList.remove('open');openManual('');};
 $('#shot-btn').onclick=()=>$('#shot-file').click();
 $('#m-shot').onclick=()=>{menu.classList.remove('open');$('#shot-file').click();};
+$('#qa-add').onclick=quickAdd;
+$('#qa-input').addEventListener('keydown',e=>{if(e.key==='Enter')quickAdd();});
+$('#pend-open').onclick=openPendModal;
+window.addEventListener('online',()=>{updateNetDot();if((state.pending||[]).length)toast('De vuelta en línea — puedes buscar tus pendientes');});
+window.addEventListener('offline',updateNetDot);
 $('#shot-file').onchange=e=>{if(e.target.files&&e.target.files.length)startOcrFlow(e.target.files);e.target.value='';};
 $('#m-clear').onclick=()=>{menu.classList.remove('open');if(state.albums.length&&confirm('Esto borrará los '+state.albums.length+' discos de tu colección'+(connected?' y también en Drive al sincronizar':'')+'. Se recomienda exportar antes. ¿Continuar?')){const t=nowISO();if(drive.clientId&&connected)state.deleted=state.deleted.concat(state.albums.map(a=>({id:a.id,at:t})));state.albums=[];save();render();scheduleSync();toast('Colección borrada');}};
 $('#file').onchange=e=>{if(e.target.files[0])importJSON(e.target.files[0]);e.target.value='';};
@@ -1289,6 +1477,7 @@ $('#sync').onclick=()=>{if(syncStatus==='syncing')return;if(!drive.clientId)open
 $('#scrim').onclick=e=>{if(e.target===$('#scrim'))closeModal();};
 $('#drive-scrim').onclick=e=>{if(e.target===$('#drive-scrim'))closeDriveModal();};
 $('#ocr-scrim').onclick=e=>{if(e.target===$('#ocr-scrim'))closeOcrModal();};
+$('#pend-scrim').onclick=e=>{if(e.target===$('#pend-scrim'))closePendModal();};
 
 /* Wrapped: navegación */
 $('#wclose').onclick=closeWrapped;
@@ -1303,9 +1492,11 @@ function wResume(){if(!wState.paused)return;wState.paused=false;const card=wStat
 });
 document.addEventListener('keydown',e=>{if(!$('#wscrim').classList.contains('open'))return;if(e.key==='ArrowRight')wNext();else if(e.key==='ArrowLeft')wPrev();else if(e.key==='Escape'){closeWrapped();}});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDriveModal();closeOcrModal();closeResults();menu.classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDriveModal();closeOcrModal();closePendModal();closeResults();menu.classList.remove('open');}});
 
 syncControlsFromSettings();
+updatePendCount();
+updateNetDot();
 render();
 initDrive();
 
