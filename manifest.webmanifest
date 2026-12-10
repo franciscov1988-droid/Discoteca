@@ -7,7 +7,11 @@
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
+  "shortcuts": [
+    { "name": "Apunte rápido", "url": "./?ir=apunte", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ver pendientes", "url": "./?ir=pendientes", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
   "background_color": "#e9e5dd",
   "theme_color": "#e9e5dd",
   "categories": ["music", "lifestyle", "productivity"],

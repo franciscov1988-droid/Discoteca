@@ -32,7 +32,7 @@
   .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
 
   header.top{position:sticky;top:0;z-index:40;background:rgba(233,229,221,.86);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
-  .topbar{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+  .topbar{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
   .disc{width:34px;height:34px;border-radius:50%;flex:none;
     background:radial-gradient(circle at 50% 50%, #f3efe7 0 15%, transparent 16%),
@@ -133,7 +133,7 @@
   .album:hover .art img{transform:scale(1.04)}
   .album .badge{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;color:#fff;backdrop-filter:blur(2px)}
   .b-listened{background:rgba(63,125,84,.92)}.b-listening{background:rgba(192,122,28,.94)}.b-want{background:rgba(33,29,25,.7)}
-  .album .fav{position:absolute;top:7px;right:8px;font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  .album .fav{position:absolute;top:7px;right:8px;font-size:18px;line-height:1.2;color:#ffc857;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
   .album .meta{padding:9px 2px 0}
   .album .t{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .album .a{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -174,6 +174,8 @@
   .ring .in b{font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1}
   .ring .in span{font-size:11px;color:var(--muted)}
   .goal .gtxt p{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .goal .gtxt .gtoday{margin-top:4px}
+  .goal .gtxt p b{color:var(--ink)}
   .goal .gtxt .gedit{margin-top:9px;display:flex;gap:8px;align-items:center}
   .goal .gtxt input{width:74px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
   .goal .gtxt input:focus{outline:none;border-color:var(--accent)}
@@ -239,26 +241,9 @@
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:.25s;z-index:200;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  @media(max-width:760px){.panels{grid-template-columns:1fr}.brand p{display:none}.bar{grid-template-columns:96px 1fr 30px}.synct{display:none}.sync{padding:8px 10px}.colfield{max-width:none}}
-  @media(max-width:560px){
-    .wrap{padding:0 14px}
-    .topbar{gap:9px;padding:12px 0}
-    .brand h1{font-size:20px}
-    .segmented button{padding:7px 12px;font-size:13px}
-    .adder{padding:18px 0 4px}.adder-inner{padding:16px 15px}
-    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
-    .tiles{grid-template-columns:1fr 1fr}.tile .n{font-size:26px}
-    .scrim{padding:12px 9px}.modal{border-radius:14px}
-    .mhead{padding:16px}.mbody{padding:16px 16px 4px}.mfoot{padding:14px 16px 16px}.mhead img{width:74px;height:74px}
-    .row{gap:10px}.grp{min-width:110px}
-    .pager button{min-width:38px;height:38px;padding:0 10px;font-size:13px}
-  }
-  @media(max-width:440px){
-    .brand{flex:1 1 100%;margin-right:0}
-    .segmented{flex:1}.segmented button{flex:1;text-align:center}
-    .grid{grid-template-columns:1fr 1fr;gap:12px}
-    .chips{gap:6px}.chip{padding:6px 11px;font-size:12.5px}
-  }
+  .toast.has-act{pointer-events:auto;padding-right:10px}
+  .toast button{margin-left:12px;padding:6px 12px;border-radius:8px;font-weight:700;color:#f3b661}
+  .toast button:hover{background:rgba(255,255,255,.1)}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
   /* ---------- Agregar rápido / bandeja de pendientes ---------- */
@@ -369,6 +354,143 @@
   .wtheme5{background:linear-gradient(160deg,#330f1a,#9e2d4d)}
   .wtheme6{background:linear-gradient(160deg,#1b2b0e,#4f8a2e)}
   .wtheme7{background:linear-gradient(160deg,#241a07,#7a5d13)}
+
+  /* ============================================================
+     ADAPTACIÓN A TABLETAS Y MÓVILES (al final: pisa las reglas base)
+     ============================================================ */
+  .wrap{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+  header.top{padding-top:env(safe-area-inset-top)}
+  .segmented svg{display:none}
+  .toolbar{scroll-margin-top:80px}
+  .toast{width:max-content;max-width:calc(100vw - 28px)}
+
+  /* Pantallas táctiles (cualquier tamaño): objetivos más grandes */
+  @media(pointer:coarse){
+    button,a,.album,.favtoggle{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    .icobtn,.sync{min-width:44px;height:44px;justify-content:center}
+    .menu{top:50px}.menu button{padding:12px 11px}
+    .chip{min-height:40px;padding:8px 15px}
+    .btn.mini,.pend-btn,.sel2{min-height:42px}
+    .srch-opts a,.lfm-hint{padding:10px 0}
+    .album .quick{width:40px;height:40px;font-size:14px;opacity:1}
+    .pend-item .pi-x{width:42px;height:42px}
+    .counter button{width:44px;height:44px}
+    .statuspick button{min-height:44px}
+    .rate{gap:6px;font-size:32px}
+    .ocr-chip,.ocr-assign button{min-height:40px}
+  }
+  /* iOS amplía la página al enfocar un campo con letra menor de 16px */
+  @media(pointer:coarse),(max-width:600px){
+    input:not(.tt),select,textarea,.colfield input,select.sel,.sel2,.mhead input.aa{font-size:16px}
+  }
+
+  /* Tableta */
+  @media(max-width:1024px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    .modal{max-width:620px}
+  }
+  @media(max-width:760px){
+    .panels{grid-template-columns:minmax(0,1fr)}
+    .brand p,.synct{display:none}
+    .sync{padding:8px 10px}
+    .colfield{max-width:none}
+  }
+
+  /* Los cuadros de diálogo nunca pasan del alto visible: se desplaza el contenido y los botones quedan a la vista */
+  @media(max-width:1024px),(max-height:600px){
+    .scrim{overflow:hidden;align-items:center;padding:16px}
+    .modal{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+    .mhead,.mlink,.mfoot{flex:none}
+    .mbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  }
+
+  /* Móvil */
+  @media(max-width:600px){
+    body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    .wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+    /* sin backdrop-filter: con él, la barra inferior (fixed) quedaría anclada a la cabecera y no a la pantalla */
+    header.top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+    .topbar{gap:8px;padding-top:9px;padding-bottom:9px;flex-wrap:nowrap}
+    .brand h1{font-size:21px}
+
+    /* Colección / Estadísticas: barra inferior al alcance del pulgar */
+    .segmented{position:fixed;left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;background:var(--surface);padding:6px 14px calc(6px + env(safe-area-inset-bottom));gap:8px;box-shadow:0 -4px 18px rgba(33,29,25,.07)}
+    .segmented button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;font-size:12px;min-height:50px;justify-content:center}
+    .segmented button.on{background:var(--surface-2);color:var(--accent-deep);box-shadow:none}
+    .segmented svg{display:block;width:21px;height:21px}
+    .toast{bottom:calc(82px + env(safe-area-inset-bottom));padding:11px 16px}
+
+    .adder{padding:12px 0 2px}.adder-inner{padding:15px 14px 14px}
+    .adder .hint,.shot-hint,.qa-hint{display:none}
+    .adder h2{margin-bottom:10px}
+    .searchrow,.qa-row{flex-wrap:nowrap;gap:8px}
+    .field,.qa-row input{min-width:0}
+    .searchrow .btn,.qa-row .btn{padding:12px 15px}
+    .field input{padding-left:38px;text-overflow:ellipsis}.qa-row input{text-overflow:ellipsis}
+    #shot-btn{width:100%;justify-content:center}
+    .quickadd .qa-top{flex-wrap:nowrap}
+    .srch-engine>span{display:none}
+    .srch-engine{flex-wrap:nowrap;justify-content:space-between}
+    .srch-engine .sel2{flex:1;min-width:0;text-overflow:ellipsis}
+    .srch-engine a{white-space:nowrap}
+    .rgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+
+    .toolbar{padding-top:18px;gap:9px;scroll-margin-top:62px}
+    .toolbar .count{flex:1 1 auto}
+    .toolbar .count small{display:none}
+    .toolbar .selwrap{order:2;max-width:62%}
+    .toolbar select.sel{width:100%;text-overflow:ellipsis}
+    .colfield{order:3;flex:1 1 100%;margin:0}
+    /* filtros en una sola fila deslizable, de borde a borde */
+    .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:11px 14px 2px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px}
+    .pager{gap:5px}.pager button{min-width:42px;height:42px;padding:0 8px}
+    .pager .pg-nav span{display:none}
+    .empty{padding:44px 14px}
+
+    .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .tile{padding:13px 11px}.tile .n{font-size:25px}.tile .l{font-size:11.5px;line-height:1.3}
+    .panel{padding:16px 14px}
+    .bar{grid-template-columns:104px 1fr 30px}
+    .goal{gap:14px}.ring{width:96px;height:96px}.ring .in{width:72px;height:72px}
+    .goal .gtxt .gedit{flex-wrap:wrap}
+    .wrapped-cta{padding:15px 14px;gap:12px}
+
+    /* Diálogos como hoja inferior */
+    .scrim{align-items:flex-end;padding:0}
+    .modal{max-width:none;border-radius:18px 18px 0 0;max-height:94vh;max-height:calc(100dvh - 24px - env(safe-area-inset-top))}
+    .mhead{padding:16px}.mhead img{width:74px;height:74px}
+    .mbody{padding:16px 16px 4px}
+    .mlink{padding:8px 16px 0}
+    .mfoot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));gap:8px}
+    .mfoot .btn{padding:12px 14px;font-size:14px}
+    .mfoot .del{padding:12px 8px;text-align:left}
+    .row{gap:12px}.grp{min-width:0;flex:1 1 130px}
+    .ocr-thumb{max-height:150px}
+  }
+  @media(max-width:350px){
+    .tiles,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .mfoot .btn{padding:12px 10px;font-size:13px}.mfoot .del{font-size:12.5px}
+    .rate{font-size:27px;gap:3px}
+    .searchrow .btn,.qa-row .btn{padding:12px}
+    .pend-btn{padding:8px 10px}
+    .srch-engine{flex-wrap:wrap}
+  }
+  /* Teléfono en horizontal: cabecera y pie compactos para dejar sitio al contenido */
+  @media(max-height:500px){
+    header.top{position:static}
+    .scrim{padding:8px}
+    .modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+    .mhead{padding:10px 18px;align-items:center}.mhead img{width:46px;height:46px}
+    .mbody{padding-top:12px}
+    .mfoot{padding:8px 18px}.mfoot .btn{padding:9px 16px}
+    .wcard{padding:56px 30px 70px}.wcard .wcover{width:min(62vw,110px);margin-bottom:10px}
+    .wcard .wkick{margin-bottom:8px}.wcard .wnote{margin-top:8px}.wcard .whero{font-size:56px}
+  }
+  /* Con un diálogo abierto, el aviso va arriba para no tapar sus botones */
+  body:has(.scrim.open) .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -376,7 +498,7 @@
 <header class="top">
   <div class="wrap topbar">
     <div class="brand"><div class="disc" aria-hidden="true"></div><div><h1>Discoteca</h1><p>Tu bitácora de discos escuchados</p></div></div>
-    <div class="segmented" role="tablist"><button id="tab-col" class="on">Colección</button><button id="tab-stats">Estadísticas</button></div>
+    <div class="segmented" role="tablist"><button id="tab-col" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Colección</button><button id="tab-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Estadísticas</button></div>
     <button class="sync" id="sync" title="Sincronizar con Google Drive"></button>
     <div class="menu-wrap">
       <button class="icobtn" id="menu-btn" aria-label="Menú"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
@@ -405,7 +527,7 @@
       </div>
       <div class="srch-opts">
         <button class="btn shot mini" id="shot-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Desde captura del reproductor</button>
-        <span style="font-size:12px;color:var(--muted)">Sube una o varias y la app lee artista y álbum</span>
+        <span class="shot-hint" style="font-size:12px;color:var(--muted)">Sube una o varias y la app lee artista y álbum</span>
       </div>
 
       <div class="quickadd">
@@ -419,7 +541,7 @@
         </div>
         <div style="margin-top:8px"><span class="offline-dot" id="net-dot"><span class="dot"></span><span id="net-txt">En línea</span></span></div>
       </div>
-      <div class="srch-opts">
+      <div class="srch-opts srch-engine">
         <span>Motor de búsqueda:</span>
         <select id="provider" class="sel2">
           <option value="auto">Automático (prueba varios)</option>
@@ -526,7 +648,11 @@ const nowISO=()=>new Date().toISOString();
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const norm=s=>(s==null?'':String(s)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
+function toast(m,action){ // action: {label,fn} agrega un botón (p. ej. Deshacer)
+  const t=$('#toast');t.textContent=m;t.classList.toggle('has-act',!!action);
+  if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=()=>{t.classList.remove('show','has-act');action.fn();};t.appendChild(b);}
+  t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show','has-act'),action?6000:2400);
+}
 function fmtTime(iso){if(!iso)return'—';try{return new Date(iso).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'});}catch(e){return iso;}}
 function fmtLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtEs(iso){try{const p=iso.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});}catch(e){return iso;}}
@@ -853,6 +979,24 @@ function quickAdd(){
   save();updatePendCount();inp.value='';inp.focus();scheduleSync();
   toast('Apuntado ('+state.pending.length+' pendiente'+(state.pending.length!==1?'s':'')+')');
 }
+// Quita apuntes dejando constancia en state.deleted: sin esa marca, la copia de Drive los traería de vuelta al sincronizar.
+function removePending(ids){
+  const s=new Set(ids),at=nowISO(),gone=(state.pending||[]).filter(p=>s.has(p.id));
+  gone.forEach(p=>state.deleted.push({id:p.id,at}));
+  state.pending=(state.pending||[]).filter(p=>!s.has(p.id));
+  save();updatePendCount();return gone;
+}
+// Deshacer: vuelven con id nuevo, porque el anterior ya quedó marcado como borrado.
+function restorePending(gone){
+  state.pending=gone.map(p=>Object.assign({},p,{id:uid()})).concat(state.pending||[]);
+  save();updatePendCount();refreshPendModal();scheduleSync();toast(gone.length===1?'Apunte recuperado':'Apuntes recuperados');
+}
+function discardPending(ids){
+  const gone=removePending(ids);scheduleSync();renderPendModal();
+  if(gone.length)toast(gone.length===1?'Apunte eliminado':gone.length+' apuntes eliminados',{label:'Deshacer',fn:()=>restorePending(gone)});
+}
+let pendBusy=false;
+function refreshPendModal(){if(!pendBusy&&$('#pend-scrim').classList.contains('open')&&$('#pend-list'))renderPendModal();}
 function updatePendCount(){
   const n=(state.pending||[]).length;
   const el=$('#pend-count');if(el)el.textContent=n;
@@ -880,9 +1024,9 @@ function renderPendModal(){
   </div>
   <div class="mfoot">${list.length?'<button class="del" id="pend-clear" style="margin-right:auto">Vaciar</button>':'<span style="margin-right:auto"></span>'}<button class="btn ghost" id="pend-close">Cerrar</button>${list.length?`<button class="btn" id="pend-resolve"${online?'':' disabled style="opacity:.5"'}>Buscar y guardar todo</button>`:''}</div>`;
   $('#pend-close').onclick=closePendModal;
-  const cl=$('#pend-clear');if(cl)cl.onclick=()=>{if(confirm('¿Vaciar todos los apuntes pendientes?')){state.pending=[];save();updatePendCount();scheduleSync();renderPendModal();}};
+  const cl=$('#pend-clear');if(cl)cl.onclick=()=>{if(confirm('¿Vaciar todos los apuntes pendientes?'))discardPending(state.pending.map(p=>p.id));};
   const rs=$('#pend-resolve');if(rs)rs.onclick=resolveAllPending;
-  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();state.pending=state.pending.filter(p=>p.id!==b.dataset.del);save();updatePendCount();scheduleSync();renderPendModal();});
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();discardPending([b.dataset.del]);});
   m.querySelectorAll('[data-review]').forEach(el=>{el.onclick=()=>openPendReview(el.dataset.review);el.onkeydown=ev=>{if(ev.key==='Enter')openPendReview(el.dataset.review);};});
 }
 
@@ -907,7 +1051,7 @@ function openPendReview(id){
   $('#pr-back').onclick=renderPendModal;
   $('#pr-swap').onclick=()=>{const a=$('#pr-artist'),b=$('#pr-album');const t=a.value;a.value=b.value;b.value=t;};
   $('#pr-search').onclick=()=>{const term=($('#pr-artist').value+' '+$('#pr-album').value).trim();if(term)runPendSearch(term);else toast('Escribe artista o álbum');};
-  $('#pr-del').onclick=()=>{state.pending=state.pending.filter(x=>x.id!==id);save();updatePendCount();scheduleSync();renderPendModal();};
+  $('#pr-del').onclick=()=>discardPending([id]);
   $('#pr-save').onclick=()=>savePendReview(id);
   if(online){const term=((p.artist?p.artist+' ':'')+(p.album||p.raw)).trim();if(term)runPendSearch(term);}
 }
@@ -940,8 +1084,8 @@ function savePendReview(id){
     genre:d.genre||'',trackCount:d.trackCount||null,provider:d.provider||'manual',providerId:d.providerId||'',url:d.url||'',
     plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
     toast('Guardado: '+album);}
-  state.pending=state.pending.filter(x=>x.id!==id);
-  state.page=1;save();updatePendCount();render();scheduleSync();
+  removePending([id]);
+  state.page=1;render();scheduleSync();
   if((state.pending||[]).length)renderPendModal();else{closePendModal();}
 }
 async function resolveAllPending(){
@@ -950,8 +1094,11 @@ async function resolveAllPending(){
   const prog=$('#pend-prog');const which=$('#provider')?$('#provider').value:'auto';
   let done=0,saved=0,failed=0;
   const btn=$('#pend-resolve');if(btn){btn.disabled=true;btn.style.opacity='.6';}
+  const clr=$('#pend-clear');if(clr)clr.disabled=true;
+  pendBusy=true;
   for(const p of list){
     done++;
+    if(!state.pending.some(x=>x.id===p.id))continue; // se borró mientras se buscaban los demás
     if(prog)prog.innerHTML=`<div class="note" style="margin:0"><span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:var(--accent)"></span> Buscando ${done} de ${list.length}: ${esc(p.album||p.raw)}…</div>`;
     const term=((p.artist?p.artist+' ':'')+(p.album||p.raw)).trim();
     let it=null;
@@ -963,12 +1110,13 @@ async function resolveAllPending(){
       else state.albums.push({id:uid(),title:it.title,artist:it.artist,cover:it.cover||'',year:it.year||p.year||'',releaseDate:it.releaseDate||'',
         genre:it.genre||'',trackCount:it.trackCount||null,provider:it.provider,providerId:it.providerId,url:it.url||'',
         plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
-      state.pending=state.pending.filter(x=>x.id!==p.id);saved++;
+      removePending([p.id]);saved++;
     }else{
       const pp=state.pending.find(x=>x.id===p.id);if(pp)pp.status='error';failed++;
     }
     save();
   }
+  pendBusy=false;
   state.page=1;render();updatePendCount();scheduleSync();
   if(prog)prog.innerHTML='';
   renderPendModal();
@@ -994,7 +1142,7 @@ function cardHTML(a){
 function quickPlay(id){const a=state.albums.find(x=>x.id===id);if(!a)return;a.plays=(a.plays||0)+1;a.dateListened=todayISO();if(a.status!=='listened')a.status='listened';a.updatedAt=nowISO();save();render();scheduleSync();toast('Escucha registrada · '+a.title+' (×'+a.plays+')');}
 const PAGE_SIZE=24;
 function pageWindow(cur,total){const set=new Set([1,total,cur,cur-1,cur+1]);const arr=[...set].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b);const out=[];let prev=0;arr.forEach(n=>{if(n-prev>1)out.push('…');out.push(n);prev=n;});return out;}
-function pagerHTML(total){if(total<=1)return'';const cur=state.page;const btns=pageWindow(cur,total).map(n=>n==='…'?'<span class="pg-gap">…</span>':`<button class="pg-num${n===cur?' on':''}" data-pg="${n}">${n}</button>`).join('');return `<div class="pager"><button class="pg-nav" data-pg="${cur-1}" ${cur<=1?'disabled':''}>‹ Anterior</button>${btns}<button class="pg-nav" data-pg="${cur+1}" ${cur>=total?'disabled':''}>Siguiente ›</button></div>`;}
+function pagerHTML(total){if(total<=1)return'';const cur=state.page;const btns=pageWindow(cur,total).map(n=>n==='…'?'<span class="pg-gap">…</span>':`<button class="pg-num${n===cur?' on':''}" data-pg="${n}">${n}</button>`).join('');return `<div class="pager"><button class="pg-nav" data-pg="${cur-1}" ${cur<=1?'disabled':''} aria-label="Página anterior">‹<span> Anterior</span></button>${btns}<button class="pg-nav" data-pg="${cur+1}" ${cur>=total?'disabled':''} aria-label="Página siguiente"><span>Siguiente </span>›</button></div>`;}
 function renderCollection(){
   const list=filteredSorted(),total=state.albums.length,q=state.query.trim();
   const c=$('#collection');
@@ -1016,7 +1164,7 @@ function renderCollection(){
     const startI=(state.page-1)*PAGE_SIZE;
     const pageItems=list.slice(startI,startI+PAGE_SIZE);
     c.innerHTML='<div class="grid">'+pageItems.map(cardHTML).join('')+'</div>'+pagerHTML(totalPages);
-    c.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pg;if(n>=1&&n<=totalPages&&n!==state.page){state.page=n;renderCollection();try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}}});
+    c.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pg;if(n>=1&&n<=totalPages&&n!==state.page){state.page=n;renderCollection();$('.toolbar').scrollIntoView({behavior:'smooth',block:'start'});}});
   }
   c.querySelectorAll('.album').forEach(el=>{el.onclick=()=>openEdit(el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEdit(el.dataset.id);}};});
   c.querySelectorAll('.quick').forEach(el=>el.onclick=e=>{e.stopPropagation();quickPlay(el.dataset.quick);});
@@ -1094,12 +1242,17 @@ function heatmapPanel(listened){
   const summary='<div class="td-summary">'+(max?'<div><b>'+max+'</b> disco'+(max!==1?'s':'')+' en tu mejor día</div>':'')+'<div><b>'+activeDays+'</b> día'+(activeDays!==1?'s':'')+' con escuchas</div><div><b>'+(activeDays?(total/activeDays).toFixed(1):'0')+'</b> discos por día activo</div></div>';
   return '<div class="panel full"><h3>Discos escuchados por día (últimos 12 meses)</h3><div class="hm-wrap"><div class="hm-labels">'+labelsHtml+'</div><div class="hm-grid">'+colsHtml+'</div>'+legend+'</div><div class="hm-foot"><div class="td-list"><div class="td-title">Tus días más activos</div>'+topHtml+'</div>'+summary+'</div></div>';
 }
+// si la app quedó abierta de un día para otro, refrescar el conteo de "hoy" al volver a ella
+let statsDay='';
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.view==='stats'&&statsDay!==todayISO())renderStats();});
 function renderStats(){
   const v=$('#view-stats'),A=state.albums;
   if(!A.length){v.innerHTML=`<div class="empty"><div class="big">Aún no hay datos</div><p>Registra algunos discos y aquí verás tus métricas de escucha.</p></div>`;return;}
   const year=new Date().getFullYear();
   const listened=A.filter(a=>a.status==='listened');
   const thisYear=listened.filter(a=>(a.dateListened||'').slice(0,4)===String(year));
+  statsDay=todayISO();
+  const todayN=listened.filter(a=>a.dateListened===statsDay).length;
   const rated=A.filter(a=>a.rating>0);
   const avg=rated.length?rated.reduce((s,a)=>s+a.rating,0)/rated.length:0;
   const favs=A.filter(a=>a.favorite).length;
@@ -1130,6 +1283,7 @@ function renderStats(){
     <div class="panels">
       <div class="panel full"><h3>Reto de ${year}</h3><div class="goal"><div class="ring" style="--p:${pct}"><div class="in"><b>${thisYear.length}</b><span>de ${goal}</span></div></div>
         <div class="gtxt"><p>Llevas <b>${thisYear.length}</b> disco${thisYear.length!==1?'s':''} escuchado${thisYear.length!==1?'s':''} este año — ${pct}% de tu meta.</p>
+        <p class="gtoday">${todayN?`Hoy has escuchado <b>${todayN}</b> disco${todayN!==1?'s':''}.`:'Hoy aún no has escuchado discos.'}</p>
         <div class="gedit"><label style="font-size:13px;color:var(--muted)">Meta anual:</label><input type="number" min="1" id="goalinput" value="${goal}"><button class="btn ghost mini" id="goalsave">Actualizar</button></div></div></div></div>
       ${heatmapPanel(listened)}
       ${topPlayedHtml}
@@ -1139,6 +1293,7 @@ function renderStats(){
       <div class="panel"><h3>Décadas (por lanzamiento)</h3>${bars(decArr,dMax,d=>d+'s')}</div>
       ${yearsArr.length>1?`<div class="panel full"><h3>Discos por año de escucha</h3>${bars(yearsArr,yMax)}</div>`:''}
     </div>`;
+  const hm=v.querySelector('.hm-wrap');if(hm)hm.scrollLeft=hm.scrollWidth; // en pantallas angostas, mostrar primero lo más reciente
   const gi=v.querySelector('#goalinput'),gs=v.querySelector('#goalsave');
   if(gs)gs.onclick=()=>{const n=parseInt(gi.value)||50;state.settings.annualGoal=Math.max(1,n);state.settings.updatedAt=nowISO();save();renderStats();scheduleSync();toast('Meta actualizada');};
   const cta=v.querySelector('#wrapped-cta');
@@ -1300,8 +1455,9 @@ function exportJSON(){
 function mergeAlbumList(inc){
   const key=a=>((a.title||'')+'|'+(a.artist||'')).toLowerCase();
   const have=new Set(state.albums.map(key));let added=0;
+  const dead=new Set(state.deleted.map(t=>t.id)); // borrados antes: se reimportan con fecha nueva para que la sincronización no los quite
   inc.forEach(a=>{if(!a||!a.title)return;if(have.has(key(a)))return;
-    state.albums.push(Object.assign({id:uid(),status:'listened',rating:0,favorite:false,dateListened:'',notes:'',year:'',genre:'',cover:'',provider:'import',addedAt:nowISO(),updatedAt:nowISO()},a,{id:a.id||uid()}));
+    state.albums.push(Object.assign({id:uid(),status:'listened',rating:0,favorite:false,dateListened:'',notes:'',year:'',genre:'',cover:'',provider:'import',addedAt:nowISO(),updatedAt:nowISO()},a,{id:a.id||uid()},dead.has(a.id)?{updatedAt:nowISO()}:{}));
     have.add(key(a));added++;});
   return added;
 }
@@ -1375,12 +1531,12 @@ function mergeRemote(remote){
   remote.albums.forEach(ra=>{const la=byId[ra.id];if(!la)byId[ra.id]=ra;else if((ra.updatedAt||'')>(la.updatedAt||''))byId[ra.id]=ra;});
   state.albums=Object.values(byId).filter(a=>{const t=tomb[a.id];return!(t&&t>=(a.updatedAt||''));});
   state.deleted=Object.entries(tomb).map(([id,at])=>({id,at}));
-  // pendientes: unión por id (los ya resueltos se quitan localmente, así que basta unir los que falten)
-  if(Array.isArray(remote.pending)){const pid={};(state.pending||[]).forEach(p=>pid[p.id]=p);remote.pending.forEach(p=>{if(!pid[p.id])pid[p.id]=p;});state.pending=Object.values(pid);}
+  // pendientes: unión por id, descartando los ya borrados o registrados en cualquier dispositivo (ver removePending)
+  const pid={};(state.pending||[]).concat(Array.isArray(remote.pending)?remote.pending:[]).forEach(p=>{if(!pid[p.id]&&!tomb[p.id])pid[p.id]=p;});state.pending=Object.values(pid);
   if(remote.settings&&(remote.settings.updatedAt||'')>(state.settings.updatedAt||''))state.settings=Object.assign({},state.settings,remote.settings);
   save();
 }
-async function fullSync(){await ensureRemote();const remote=await downloadRemote();if(remote)mergeRemote(remote);await uploadRemote(buildPayload());drive.lastSync=nowISO();saveDrive();render();syncControlsFromSettings();}
+async function fullSync(){await ensureRemote();const remote=await downloadRemote();if(remote)mergeRemote(remote);await uploadRemote(buildPayload());drive.lastSync=nowISO();saveDrive();render();updatePendCount();refreshPendModal();syncControlsFromSettings();}
 
 function updateSyncPill(){
   const el=$('#sync');if(!el)return;
@@ -1466,10 +1622,10 @@ $('#m-shot').onclick=()=>{menu.classList.remove('open');$('#shot-file').click();
 $('#qa-add').onclick=quickAdd;
 $('#qa-input').addEventListener('keydown',e=>{if(e.key==='Enter')quickAdd();});
 $('#pend-open').onclick=openPendModal;
-window.addEventListener('online',()=>{updateNetDot();if((state.pending||[]).length)toast('De vuelta en línea — puedes buscar tus pendientes');});
+window.addEventListener('online',()=>{updateNetDot();if(drive.clientId&&tokenValid()){connected=true;scheduleSync();}if((state.pending||[]).length)toast('De vuelta en línea — puedes buscar tus pendientes');});
 window.addEventListener('offline',updateNetDot);
 $('#shot-file').onchange=e=>{if(e.target.files&&e.target.files.length)startOcrFlow(e.target.files);e.target.value='';};
-$('#m-clear').onclick=()=>{menu.classList.remove('open');if(state.albums.length&&confirm('Esto borrará los '+state.albums.length+' discos de tu colección'+(connected?' y también en Drive al sincronizar':'')+'. Se recomienda exportar antes. ¿Continuar?')){const t=nowISO();if(drive.clientId&&connected)state.deleted=state.deleted.concat(state.albums.map(a=>({id:a.id,at:t})));state.albums=[];save();render();scheduleSync();toast('Colección borrada');}};
+$('#m-clear').onclick=()=>{menu.classList.remove('open');if(state.albums.length&&confirm('Esto borrará los '+state.albums.length+' discos de tu colección'+(drive.clientId?' y también en Drive al sincronizar':'')+'. Se recomienda exportar antes. ¿Continuar?')){const t=nowISO();if(drive.clientId)state.deleted=state.deleted.concat(state.albums.map(a=>({id:a.id,at:t})));state.albums=[];save();render();scheduleSync();toast('Colección borrada');}};
 $('#file').onchange=e=>{if(e.target.files[0])importJSON(e.target.files[0]);e.target.value='';};
 
 $('#sync').onclick=()=>{if(syncStatus==='syncing')return;if(!drive.clientId)openDriveModal();else if(connected)syncNow();else connectDrive();};
@@ -1494,11 +1650,39 @@ document.addEventListener('keydown',e=>{if(!$('#wscrim').classList.contains('ope
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDriveModal();closeOcrModal();closePendModal();closeResults();menu.classList.remove('open');}});
 
+/* Botón/gesto "atrás" del teléfono: cierra el diálogo abierto en vez de salir de la app.
+   Al abrir un diálogo se agrega una entrada al historial; al cerrarlo desde la interfaz se retira. */
+(function(){
+  const layers=[['#scrim',closeModal],['#drive-scrim',closeDriveModal],['#ocr-scrim',closeOcrModal],['#pend-scrim',closePendModal],['#wscrim',closeWrapped]];
+  const openLayers=()=>layers.filter(([s])=>$(s).classList.contains('open'));
+  let pushed=false,ownBack=false;
+  if('scrollRestoration' in history)history.scrollRestoration='manual'; // que cerrar un diálogo no mueva la página
+  const check=()=>{
+    if(ownBack)return; // se reevalúa al llegar el popstate
+    const open=openLayers().length>0;
+    if(open&&!pushed){pushed=true;history.pushState({dialog:1},'');}
+    else if(!open&&pushed){pushed=false;ownBack=true;history.back();}
+  };
+  const mo=new MutationObserver(check);
+  layers.forEach(([s])=>mo.observe($(s),{attributes:true,attributeFilter:['class']}));
+  window.addEventListener('popstate',()=>{
+    if(ownBack){ownBack=false;check();return;}
+    pushed=false;openLayers().forEach(([,close])=>close());
+  });
+})();
+
 syncControlsFromSettings();
 updatePendCount();
 updateNetDot();
 render();
 initDrive();
+
+/* Accesos directos del ícono (manifest → shortcuts) */
+(function(){
+  const go=new URLSearchParams(location.search).get('ir');if(!go)return;
+  history.replaceState(null,'',location.pathname);
+  if(go==='apunte')$('#qa-input').focus();else if(go==='pendientes')openPendModal();
+})();
 
 /* Registro del service worker (PWA instalable + sin conexión) */
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
