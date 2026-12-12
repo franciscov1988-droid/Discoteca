@@ -270,6 +270,15 @@
   .pi-state.err{background:#fbeaea;color:#b23b3b}
   .pend-item .pi-x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);color:var(--muted);font-size:16px;flex:none}
   .pend-item .pi-x:hover{border-color:#b23b3b;color:#b23b3b}
+  /* Calificación y favorito en los apuntes rápidos */
+  .qa-extra{display:flex;align-items:center;gap:16px;margin-top:9px;flex-wrap:wrap}
+  .quickadd .rate,.pr-feel .rate{font-size:24px;gap:4px}
+  .quickadd .favtoggle{font-size:13px}
+  .pend-item .pi-feel{display:flex;align-items:center;gap:8px;margin-top:3px}
+  .pend-item .pi-rate{display:flex;gap:1px;font-size:17px;color:var(--line);cursor:pointer;line-height:1}
+  .pend-item .pi-rate span.on{color:var(--accent)}
+  .pend-item .pi-fav{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);line-height:1.4}
+  .pend-item .pi-fav.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .pend-empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:14px}
 
   /* ---------- OCR desde captura ---------- */
@@ -538,6 +547,10 @@
         <div class="qa-row">
           <input id="qa-input" placeholder="Artista - Álbum   (ej. Chevelle - NIRATIAS)" autocomplete="off">
           <button class="btn" id="qa-add">Apuntar</button>
+        </div>
+        <div class="qa-extra">
+          <div class="rate" id="qa-rate" title="Calificación (toca otra vez para quitarla)"><span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span></div>
+          <div class="favtoggle" id="qa-fav" role="button" tabindex="0"><span class="box">★</span><span>Favorito</span></div>
         </div>
         <div style="margin-top:8px"><span class="offline-dot" id="net-dot"><span class="dot"></span><span id="net-txt">En línea</span></span></div>
       </div>
@@ -970,15 +983,29 @@ function splitArtistAlbum(raw){
   if(p)return{artist:p.artist,album:p.album,year:p.year||''};
   return{artist:'',album:raw.trim(),year:''}; // sin guion: lo tratamos como texto de búsqueda
 }
+// Calificación (0–5) y favorito que se guardan con el próximo apunte; al registrar el disco pasan a su ficha.
+let qaRating=0,qaFav=false;
+function paintRate(el,v){if(el)el.querySelectorAll('span').forEach(sp=>sp.classList.toggle('on',+sp.dataset.v<=v));}
+function resetQaFeel(){qaRating=0;qaFav=false;paintRate($('#qa-rate'),0);const f=$('#qa-fav');if(f)f.classList.remove('on');}
 function quickAdd(){
   const inp=$('#qa-input');const raw=(inp.value||'').trim();
   if(!raw){inp.focus();return;}
   const {artist,album,year}=splitArtistAlbum(raw);
   state.pending=state.pending||[];
-  state.pending.push({id:uid(),raw,artist,album,year,createdAt:nowISO(),status:'pendiente'});
-  save();updatePendCount();inp.value='';inp.focus();scheduleSync();
-  toast('Apuntado ('+state.pending.length+' pendiente'+(state.pending.length!==1?'s':'')+')');
+  const at=nowISO();
+  state.pending.push({id:uid(),raw,artist,album,year,rating:qaRating,favorite:qaFav,createdAt:at,updatedAt:at,status:'pendiente'});
+  const feel=(qaRating?' · '+qaRating+'★':'')+(qaFav?' · favorito':'');
+  save();updatePendCount();inp.value='';inp.focus();resetQaFeel();scheduleSync();
+  toast('Apuntado'+feel+' ('+state.pending.length+' pendiente'+(state.pending.length!==1?'s':'')+')');
 }
+// Cambia estrellas o favorito de un apunte ya guardado (funciona sin conexión).
+function setPendingFeel(id,ch){
+  const p=(state.pending||[]).find(x=>x.id===id);if(!p)return;
+  Object.assign(p,ch,{updatedAt:nowISO()});save();scheduleSync();
+}
+// Aplica al disco lo que anotaste en el apunte.
+function feelFrom(p){return{rating:Math.max(0,Math.min(5,+(p&&p.rating)||0)),favorite:!!(p&&p.favorite)};}
+function applyFeelToExisting(a,f){if(f.rating>0)a.rating=f.rating;if(f.favorite)a.favorite=true;}
 // Quita apuntes dejando constancia en state.deleted: sin esa marca, la copia de Drive los traería de vuelta al sincronizar.
 function removePending(ids){
   const s=new Set(ids),at=nowISO(),gone=(state.pending||[]).filter(p=>s.has(p.id));
@@ -1013,7 +1040,9 @@ function renderPendModal(){
   const m=$('#pend-modal');const list=state.pending||[];const online=navigator.onLine;
   const rows=list.length?list.map(p=>{
     const st=p.status==='error'?'<span class="pi-state err">sin datos</span>':'';
-    return `<div class="pend-item" data-review="${p.id}" role="button" tabindex="0" title="Revisar y confirmar"><div class="pi-main"><b>${esc(p.album||p.raw)}</b><span>${esc(p.artist||'artista por confirmar')}${p.year?' · '+esc(p.year):''}</span></div>${st}<button class="pi-x" data-del="${p.id}" title="Eliminar">✕</button></div>`;
+    const r=+p.rating||0;
+    const feel=`<div class="pi-feel"><div class="pi-rate" data-prate="${p.id}" title="Calificación">${[1,2,3,4,5].map(i=>`<span data-v="${i}" class="${i<=r?'on':''}">★</span>`).join('')}</div><button class="pi-fav ${p.favorite?'on':''}" data-pfav="${p.id}" title="Favorito">★ Favorito</button></div>`;
+    return `<div class="pend-item" data-review="${p.id}" role="button" tabindex="0" title="Revisar y confirmar"><div class="pi-main"><b>${esc(p.album||p.raw)}</b><span>${esc(p.artist||'artista por confirmar')}${p.year?' · '+esc(p.year):''}</span>${feel}</div>${st}<button class="pi-x" data-del="${p.id}" title="Eliminar">✕</button></div>`;
   }).join(''):'<div class="pend-empty">No tienes apuntes pendientes.<br>Usa “⚡ Apunte rápido” para anotar discos sin conexión.</div>';
   m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><div style="flex:1"><div style="font-family:var(--font-display);font-weight:700;font-size:18px">Pendientes por buscar</div><div style="font-size:12.5px;color:var(--muted)">${list.length} apunte${list.length!==1?'s':''} · ${online?'en línea':'sin conexión'}</div></div></div>
   <div class="mbody">
@@ -1027,6 +1056,11 @@ function renderPendModal(){
   const cl=$('#pend-clear');if(cl)cl.onclick=()=>{if(confirm('¿Vaciar todos los apuntes pendientes?'))discardPending(state.pending.map(p=>p.id));};
   const rs=$('#pend-resolve');if(rs)rs.onclick=resolveAllPending;
   m.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();discardPending([b.dataset.del]);});
+  m.querySelectorAll('[data-prate]').forEach(el=>el.onclick=e=>{e.stopPropagation();const s=e.target.closest('span');if(!s)return;
+    const id=el.dataset.prate,p=(state.pending||[]).find(x=>x.id===id);if(!p)return;let v=+s.dataset.v;if(v===(+p.rating||0))v=0;
+    setPendingFeel(id,{rating:v});paintRate(el,v);});
+  m.querySelectorAll('[data-pfav]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.pfav,p=(state.pending||[]).find(x=>x.id===id);if(!p)return;
+    setPendingFeel(id,{favorite:!p.favorite});b.classList.toggle('on',!!p.favorite);});
   m.querySelectorAll('[data-review]').forEach(el=>{el.onclick=()=>openPendReview(el.dataset.review);el.onkeydown=ev=>{if(ev.key==='Enter')openPendReview(el.dataset.review);};});
 }
 
@@ -1036,6 +1070,7 @@ function openPendReview(id){
   const p=(state.pending||[]).find(x=>x.id===id);if(!p)return;
   pendReviewId=id;
   pendDraft={cover:'',year:p.year||'',releaseDate:'',genre:'',trackCount:null,provider:'manual',providerId:'',url:'',picked:false};
+  const pf=feelFrom(p);
   const m=$('#pend-modal');const online=navigator.onLine;
   m.innerHTML=`<div class="mhead" style="padding-bottom:14px;align-items:center"><button class="btn ghost mini" id="pr-back" style="margin-right:10px">‹ Volver</button><div style="font-family:var(--font-display);font-weight:700;font-size:18px;flex:1">Revisar y confirmar</div></div>
   <div class="mbody">
@@ -1043,6 +1078,7 @@ function openPendReview(id){
       <div class="grp"><label>Artista / banda</label><input id="pr-artist" value="${esc(p.artist||'')}" placeholder="Artista"></div>
       <div class="grp"><label>Álbum</label><input id="pr-album" value="${esc(p.album||p.raw||'')}" placeholder="Título del disco"></div>
     </div>
+    <div class="row pr-feel"><div class="grp"><label>Calificación</label><div class="rate" id="pr-rate">${[1,2,3,4,5].map(i=>`<span data-v="${i}" class="${i<=pf.rating?'on':''}">★</span>`).join('')}</div></div><div class="grp"><label>Favorito</label><div class="favtoggle ${pf.favorite?'on':''}" id="pr-fav"><span class="box">★</span><span>Marcar como favorito</span></div></div></div>
     <div style="display:flex;gap:8px;margin:2px 0 14px;flex-wrap:wrap"><button class="btn ghost mini" id="pr-search">🔎 Buscar coincidencias</button><button class="btn ghost mini" id="pr-swap">⇄ Intercambiar</button></div>
     <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">Coincidencias — toca la correcta</label>
     <div id="pr-matches"><div class="note" style="margin:0">${online?'Buscando…':'Sin conexión: escribe los datos y guarda; podrás completar portada luego.'}</div></div>
@@ -1052,6 +1088,9 @@ function openPendReview(id){
   $('#pr-swap').onclick=()=>{const a=$('#pr-artist'),b=$('#pr-album');const t=a.value;a.value=b.value;b.value=t;};
   $('#pr-search').onclick=()=>{const term=($('#pr-artist').value+' '+$('#pr-album').value).trim();if(term)runPendSearch(term);else toast('Escribe artista o álbum');};
   $('#pr-del').onclick=()=>discardPending([id]);
+  $('#pr-rate').onclick=e=>{const s=e.target.closest('span');if(!s)return;const q=(state.pending||[]).find(x=>x.id===id);if(!q)return;
+    let v=+s.dataset.v;if(v===(+q.rating||0))v=0;setPendingFeel(id,{rating:v});paintRate($('#pr-rate'),v);};
+  $('#pr-fav').onclick=()=>{const q=(state.pending||[]).find(x=>x.id===id);if(!q)return;setPendingFeel(id,{favorite:!q.favorite});$('#pr-fav').classList.toggle('on',!!q.favorite);};
   $('#pr-save').onclick=()=>savePendReview(id);
   if(online){const term=((p.artist?p.artist+' ':'')+(p.album||p.raw)).trim();if(term)runPendSearch(term);}
 }
@@ -1077,12 +1116,12 @@ async function pickPendMatch(i,el){
 function savePendReview(id){
   const artist=$('#pr-artist').value.trim(),album=$('#pr-album').value.trim();
   if(!album){toast('El disco necesita al menos un título');$('#pr-album').focus();return;}
-  const d=pendDraft||{};
+  const d=pendDraft||{};const f=feelFrom((state.pending||[]).find(x=>x.id===id));
   const dup=state.albums.find(a=>a.title.toLowerCase()===album.toLowerCase()&&a.artist.toLowerCase()===artist.toLowerCase());
-  if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();dup.updatedAt=nowISO();toast('Ya existía — +1 escucha a '+album);}
+  if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();applyFeelToExisting(dup,f);dup.updatedAt=nowISO();toast('Ya existía — +1 escucha a '+album);}
   else{state.albums.push({id:uid(),title:album,artist,cover:d.cover||'',year:d.year||'',releaseDate:d.releaseDate||'',
     genre:d.genre||'',trackCount:d.trackCount||null,provider:d.provider||'manual',providerId:d.providerId||'',url:d.url||'',
-    plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
+    plays:1,status:'listened',rating:f.rating,favorite:f.favorite,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
     toast('Guardado: '+album);}
   removePending([id]);
   state.page=1;render();scheduleSync();
@@ -1105,11 +1144,12 @@ async function resolveAllPending(){
     try{const r=await providerSearch(term,which);it=(r.items&&r.items[0])||null;}catch(e){}
     if(it){
       if(it.provider==='deezer'&&(!it.year||!it.genre)){try{Object.assign(it,await enrichDeezer(it.providerId));}catch(e){}}
+      const f=feelFrom(state.pending.find(x=>x.id===p.id)||p); // lo último que marcaste, aunque lo cambiaras durante la búsqueda
       const dup=state.albums.find(a=>a.title.toLowerCase()===(it.title||'').toLowerCase()&&a.artist.toLowerCase()===(it.artist||'').toLowerCase());
-      if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();dup.updatedAt=nowISO();}
+      if(dup){dup.plays=(dup.plays||0)+1;dup.dateListened=todayISO();applyFeelToExisting(dup,f);dup.updatedAt=nowISO();}
       else state.albums.push({id:uid(),title:it.title,artist:it.artist,cover:it.cover||'',year:it.year||p.year||'',releaseDate:it.releaseDate||'',
         genre:it.genre||'',trackCount:it.trackCount||null,provider:it.provider,providerId:it.providerId,url:it.url||'',
-        plays:1,status:'listened',rating:0,favorite:false,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
+        plays:1,status:'listened',rating:f.rating,favorite:f.favorite,dateListened:todayISO(),notes:'',addedAt:nowISO(),updatedAt:nowISO()});
       removePending([p.id]);saved++;
     }else{
       const pp=state.pending.find(x=>x.id===p.id);if(pp)pp.status='error';failed++;
@@ -1532,7 +1572,9 @@ function mergeRemote(remote){
   state.albums=Object.values(byId).filter(a=>{const t=tomb[a.id];return!(t&&t>=(a.updatedAt||''));});
   state.deleted=Object.entries(tomb).map(([id,at])=>({id,at}));
   // pendientes: unión por id, descartando los ya borrados o registrados en cualquier dispositivo (ver removePending)
-  const pid={};(state.pending||[]).concat(Array.isArray(remote.pending)?remote.pending:[]).forEach(p=>{if(!pid[p.id]&&!tomb[p.id])pid[p.id]=p;});state.pending=Object.values(pid);
+  // si el mismo apunte se editó en dos equipos (estrellas o favorito), gana el cambio más reciente
+  const pAt=p=>p.updatedAt||p.createdAt||'';
+  const pid={};(state.pending||[]).concat(Array.isArray(remote.pending)?remote.pending:[]).forEach(p=>{if(!p||tomb[p.id])return;if(!pid[p.id]||pAt(p)>pAt(pid[p.id]))pid[p.id]=p;});state.pending=Object.values(pid);
   if(remote.settings&&(remote.settings.updatedAt||'')>(state.settings.updatedAt||''))state.settings=Object.assign({},state.settings,remote.settings);
   save();
 }
@@ -1620,6 +1662,9 @@ $('#m-manual').onclick=()=>{menu.classList.remove('open');openManual('');};
 $('#shot-btn').onclick=()=>$('#shot-file').click();
 $('#m-shot').onclick=()=>{menu.classList.remove('open');$('#shot-file').click();};
 $('#qa-add').onclick=quickAdd;
+$('#qa-rate').onclick=e=>{const s=e.target.closest('span');if(!s)return;let v=+s.dataset.v;if(v===qaRating)v=0;qaRating=v;paintRate($('#qa-rate'),v);};
+$('#qa-fav').onclick=()=>{qaFav=!qaFav;$('#qa-fav').classList.toggle('on',qaFav);};
+$('#qa-fav').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#qa-fav').click();}});
 $('#qa-input').addEventListener('keydown',e=>{if(e.key==='Enter')quickAdd();});
 $('#pend-open').onclick=openPendModal;
 window.addEventListener('online',()=>{updateNetDot();if(drive.clientId&&tokenValid()){connected=true;scheduleSync();}if((state.pending||[]).length)toast('De vuelta en línea — puedes buscar tus pendientes');});
