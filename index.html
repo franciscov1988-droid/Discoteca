@@ -1534,12 +1534,27 @@ function getToken(){
     try{gTokenClient.requestAccessToken({prompt:''});}catch(e){reject(e);}
   });
 }
+// Drive a veces responde 5xx o 429 por un fallo pasajero de sus servidores; Google pide reintentar con espera creciente.
+// Los POST (crear carpeta o archivo) solo se reintentan con 429/503, que indican que la petición no se procesó, para no duplicar.
+const DRIVE_RETRY_WAITS=[1000,2000,4000,8000];
+const driveWait=ms=>new Promise(r=>setTimeout(r,ms+Math.floor(Math.random()*400)));
+function driveRetryable(status,method){if(status===429||status===503)return true;return method!=='POST'&&(status===500||status===502||status===504);}
 async function driveFetch(url,opts={},retry=true){
-  const token=gToken||await getToken();opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+token});
-  const res=await fetch(url,opts);
-  if(res.status===401&&retry){gToken=null;drive.token=null;drive.tokenExp=0;saveDrive();return driveFetch(url,opts,false);}
-  if(!res.ok&&res.status!==404)throw new Error('Drive '+res.status);return res;
+  const method=(opts.method||'GET').toUpperCase();
+  for(let i=0;;i++){
+    const token=gToken||await getToken();opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+token});
+    let res;
+    try{res=await fetch(url,opts);}
+    catch(e){if(i<DRIVE_RETRY_WAITS.length&&navigator.onLine!==false){await driveWait(DRIVE_RETRY_WAITS[i]);continue;}throw e;}
+    if(res.status===401&&retry){gToken=null;drive.token=null;drive.tokenExp=0;saveDrive();retry=false;i--;continue;}
+    if(driveRetryable(res.status,method)&&i<DRIVE_RETRY_WAITS.length){await driveWait(DRIVE_RETRY_WAITS[i]);continue;}
+    if(!res.ok&&res.status!==404){const err=new Error('Drive '+res.status);err.status=res.status;err.transient=res.status===429||res.status>=500;throw err;}
+    return res;
+  }
 }
+function syncErrText(e){if(e&&e.transient)return'Google Drive no responde ahora ('+e.status+'). Tus datos quedan guardados aquí; vuelvo a intentar en un minuto';return e&&e.message?e.message:'';}
+let syncRetryT=null;
+function retrySyncLater(){clearTimeout(syncRetryT);syncRetryT=setTimeout(async()=>{if(!drive.clientId)return;setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');}catch(e){setSync('pending');}},60000);}
 async function ensureRemote(){
   if(!drive.folderId){
     const q=encodeURIComponent("name='Discoteca' and mimeType='application/vnd.google-apps.folder' and trashed=false");
@@ -1590,10 +1605,10 @@ function updateSyncPill(){
   el.className='sync '+s.c;el.innerHTML=icon+'<span class="synct">'+s.t+'</span>';
 }
 function setSync(s){syncStatus=s;if(s==='connected')connected=true;updateSyncPill();}
-async function connectDrive(){if(!drive.clientId){openDriveModal();return;}setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');toast('Conectado con Google Drive');}catch(e){setSync(drive.clientId?'disconnected':'unconfigured');toast('No se pudo conectar'+(e&&e.message?': '+e.message:''));}if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
-async function syncNow(){if(!drive.clientId){openDriveModal();return;}setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');toast('Sincronizado con Drive');}catch(e){setSync('disconnected');toast('Error al sincronizar'+(e&&e.message?': '+e.message:''));}if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
+async function connectDrive(){if(!drive.clientId){openDriveModal();return;}setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');toast('Conectado con Google Drive');}catch(e){if(e&&e.transient){setSync('pending');retrySyncLater();}else setSync(drive.clientId?'disconnected':'unconfigured');const t=syncErrText(e);toast('No se pudo conectar'+(t?': '+t:''));}if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
+async function syncNow(){if(!drive.clientId){openDriveModal();return;}setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');toast('Sincronizado con Drive');}catch(e){if(e&&e.transient){setSync('pending');retrySyncLater();}else setSync('disconnected');const t=syncErrText(e);toast('Error al sincronizar'+(t?': '+t:''));}if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
 function disconnectDrive(){try{if(gToken&&gisReady())google.accounts.oauth2.revoke(gToken,()=>{});}catch(e){}gToken=null;drive.token=null;drive.tokenExp=0;saveDrive();connected=false;setSync('disconnected');toast('Desconectado de Drive');if($('#drive-scrim').classList.contains('open'))renderDriveModal();}
-function scheduleSync(){if(!drive.clientId||!connected)return;clearTimeout(autoT);setSync('pending');autoT=setTimeout(async()=>{setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){setSync('pending');}},2500);}
+function scheduleSync(){if(!drive.clientId||!connected)return;clearTimeout(autoT);setSync('pending');autoT=setTimeout(async()=>{setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){setSync('pending');if(e&&e.transient)retrySyncLater();}},2500);}
 
 function openDriveModal(){renderDriveModal();$('#drive-scrim').classList.add('open');document.body.style.overflow='hidden';}
 function closeDriveModal(){$('#drive-scrim').classList.remove('open');document.body.style.overflow='';}
@@ -1624,7 +1639,7 @@ function renderDriveModal(){
     if(cid!==drive.clientId){drive.clientId=cid;drive.folderId=null;drive.fileId=null;drive.token=null;drive.tokenExp=0;drive.email=null;connected=false;saveDrive();initTokenClient();}
     if(connected){closeDriveModal();await syncNow();}else await connectDrive();};
 }
-async function initDrive(){updateSyncPill();if(!drive.clientId){setSync('unconfigured');return;}setSync('disconnected');if(!await waitForGis())return;initTokenClient();if(drive.fileId){setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){setSync('disconnected');}}}
+async function initDrive(){updateSyncPill();if(!drive.clientId){setSync('unconfigured');return;}setSync('disconnected');if(!await waitForGis())return;initTokenClient();if(drive.fileId){setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){if(e&&e.transient){setSync('pending');retrySyncLater();}else setSync('disconnected');}}}
 
 /* ---------- controles de búsqueda ---------- */
 function syncControlsFromSettings(){
