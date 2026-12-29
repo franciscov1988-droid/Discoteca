@@ -1584,9 +1584,12 @@ async function ensureRemote(){
     if(files.length){drive.fileId=files[0].id;saveDrive();}
   }
 }
-// Si el archivo o la carpeta guardados ya no existen o esta app no los ve (404), se olvidan y se buscan de nuevo.
+// Si el archivo o la carpeta guardados ya no existen, están en la papelera o esta app no los ve (404), se olvidan y se buscan de nuevo.
 function forgetRemote(){drive.fileId=null;drive.folderId=null;saveDrive();}
-async function downloadRemote(){if(!drive.fileId)return null;const r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${drive.fileId}?alt=media`);if(r.status===404)return{missing:true};if(!r.ok)return null;try{return await r.json();}catch(e){return null;}}
+async function downloadRemote(){if(!drive.fileId)return null;
+  // un archivo en la papelera (o dentro de una carpeta en la papelera) cuenta como perdido: así un equipo deja la copia vieja y pasa a la que sigue viva
+  const mr=await driveFetch(`https://www.googleapis.com/drive/v3/files/${drive.fileId}?fields=id,trashed`);if(mr.status===404)return{missing:true};if(mr.ok){try{const m=await mr.json();if(m&&m.trashed)return{missing:true};}catch(e){}}
+  const r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${drive.fileId}?alt=media`);if(r.status===404)return{missing:true};if(!r.ok)return null;try{return await r.json();}catch(e){return null;}}
 async function uploadRemote(payload,again){
   const content=JSON.stringify(payload);
   if(drive.fileId){const r=await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${drive.fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:content});
