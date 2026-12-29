@@ -1555,28 +1555,46 @@ async function driveFetch(url,opts={},retry=true){
 function syncErrText(e){if(e&&e.transient)return'Google Drive no responde ahora ('+e.status+'). Tus datos quedan guardados aquí; vuelvo a intentar en un minuto';return e&&e.message?e.message:'';}
 let syncRetryT=null;
 function retrySyncLater(){clearTimeout(syncRetryT);syncRetryT=setTimeout(async()=>{if(!drive.clientId)return;setSync('syncing');try{await getToken();await fullSync();connected=true;setSync('connected');}catch(e){setSync('pending');}},60000);}
+// Busca dónde guardar sin crear duplicados. Primero el discoteca.json que la app ya conoce
+// (el modificado más reciente) y usa su carpeta; luego una carpeta "Discoteca" en la raíz
+// (la más antigua); solo si no hay ninguna crea una nueva y lo avisa.
+// Una respuesta rara de Drive (404 o sin lista) detiene la sincronización en vez de crear otra carpeta.
+async function driveList(q,extra=''){
+  const r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&spaces=drive${extra}`);
+  let d=null;try{d=await r.json();}catch(e){}
+  if(!r.ok||!d||!Array.isArray(d.files)){const err=new Error('Drive no devolvió la lista de archivos ('+r.status+')');err.status=r.status;err.transient=true;throw err;}
+  return d.files;
+}
 async function ensureRemote(){
+  if(!drive.folderId&&!drive.fileId){
+    const files=await driveList("name='discoteca.json' and mimeType!='application/vnd.google-apps.folder' and trashed=false",'&fields=files(id,parents,modifiedTime)&orderBy=modifiedTime%20desc');
+    const f=files.find(x=>x.parents&&x.parents.length);
+    if(f){drive.fileId=f.id;drive.folderId=f.parents[0];saveDrive();}
+  }
   if(!drive.folderId){
-    const q=encodeURIComponent("name='Discoteca' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-    const r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`);const d=await r.json();
-    if(d.files&&d.files.length)drive.folderId=d.files[0].id;
-    else{const cr=await driveFetch('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Discoteca',mimeType:'application/vnd.google-apps.folder'})});drive.folderId=(await cr.json()).id;}
+    const folders=await driveList("name='Discoteca' and mimeType='application/vnd.google-apps.folder' and 'root' in parents and trashed=false",'&fields=files(id,name,createdTime)&orderBy=createdTime');
+    if(folders.length)drive.folderId=folders[0].id;
+    else{const cr=await driveFetch('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Discoteca',mimeType:'application/vnd.google-apps.folder'})});
+      const cd=await cr.json();if(!cr.ok||!cd.id)throw new Error('No se pudo crear la carpeta en Drive');drive.folderId=cd.id;
+      toast('No encontré tu carpeta “Discoteca” en Drive, así que creé una nueva');}
     saveDrive();
   }
   if(!drive.fileId){
-    const q=encodeURIComponent(`name='discoteca.json' and '${drive.folderId}' in parents and trashed=false`);
-    const r=await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`);const d=await r.json();
-    if(d.files&&d.files.length){drive.fileId=d.files[0].id;saveDrive();}
+    const files=await driveList(`name='discoteca.json' and '${drive.folderId}' in parents and trashed=false`,'&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc');
+    if(files.length){drive.fileId=files[0].id;saveDrive();}
   }
 }
-async function downloadRemote(){if(!drive.fileId)return null;const r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${drive.fileId}?alt=media`);if(!r.ok)return null;try{return await r.json();}catch(e){return null;}}
-async function uploadRemote(payload){
+// Si el archivo o la carpeta guardados ya no existen o esta app no los ve (404), se olvidan y se buscan de nuevo.
+function forgetRemote(){drive.fileId=null;drive.folderId=null;saveDrive();}
+async function downloadRemote(){if(!drive.fileId)return null;const r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${drive.fileId}?alt=media`);if(r.status===404)return{missing:true};if(!r.ok)return null;try{return await r.json();}catch(e){return null;}}
+async function uploadRemote(payload,again){
   const content=JSON.stringify(payload);
-  if(drive.fileId){await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${drive.fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:content});}
-  else{const b='disco'+Date.now(),meta={name:'discoteca.json',parents:[drive.folderId]};
+  if(drive.fileId){const r=await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${drive.fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:content});
+    if(r.status===404&&!again){forgetRemote();await ensureRemote();if(drive.fileId)return uploadRemote(payload,true);}else if(r.status===404){drive.fileId=null;saveDrive();}else return;}
+  {const b='disco'+Date.now(),meta={name:'discoteca.json',parents:[drive.folderId]};
     const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`+JSON.stringify(meta)+`\r\n--${b}\r\nContent-Type: application/json\r\n\r\n`+content+`\r\n--${b}--`;
     const r=await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${b}`},body});
-    drive.fileId=(await r.json()).id;saveDrive();}
+    const d=await r.json();if(!r.ok||!d.id)throw new Error('No se pudo guardar el archivo en Drive');drive.fileId=d.id;saveDrive();}
 }
 function buildPayload(){return{app:'Discoteca',version:1,updatedAt:nowISO(),settings:state.settings,albums:state.albums,deleted:state.deleted,pending:state.pending};}
 function mergeRemote(remote){
@@ -1593,7 +1611,7 @@ function mergeRemote(remote){
   if(remote.settings&&(remote.settings.updatedAt||'')>(state.settings.updatedAt||''))state.settings=Object.assign({},state.settings,remote.settings);
   save();
 }
-async function fullSync(){await ensureRemote();const remote=await downloadRemote();if(remote)mergeRemote(remote);await uploadRemote(buildPayload());drive.lastSync=nowISO();saveDrive();render();updatePendCount();refreshPendModal();syncControlsFromSettings();}
+async function fullSync(){await ensureRemote();let remote=await downloadRemote();if(remote&&remote.missing){forgetRemote();await ensureRemote();remote=await downloadRemote();if(remote&&remote.missing)remote=null;}if(remote)mergeRemote(remote);await uploadRemote(buildPayload());drive.lastSync=nowISO();saveDrive();render();updatePendCount();refreshPendModal();syncControlsFromSettings();}
 
 function updateSyncPill(){
   const el=$('#sync');if(!el)return;
@@ -1636,7 +1654,7 @@ function renderDriveModal(){
   const fld=$('#dm-folder');if(fld)fld.onclick=()=>window.open('https://drive.google.com/drive/folders/'+drive.folderId,'_blank','noopener');
   const disc=$('#dm-disc');if(disc)disc.onclick=disconnectDrive;
   $('#dm-primary').onclick=async()=>{const cid=$('#dm-cid').value.trim();if(!cid){toast('Pega tu Client ID primero');return;}
-    if(cid!==drive.clientId){drive.clientId=cid;drive.folderId=null;drive.fileId=null;drive.token=null;drive.tokenExp=0;drive.email=null;connected=false;saveDrive();initTokenClient();}
+    if(cid!==drive.clientId){drive.clientId=cid;drive.token=null;drive.tokenExp=0;drive.email=null;connected=false;saveDrive();initTokenClient();}
     if(connected){closeDriveModal();await syncNow();}else await connectDrive();};
 }
 async function initDrive(){updateSyncPill();if(!drive.clientId){setSync('unconfigured');return;}setSync('disconnected');if(!await waitForGis())return;initTokenClient();if(drive.fileId){setSync('syncing');try{await getToken();await fullSync();setSync('connected');}catch(e){if(e&&e.transient){setSync('pending');retrySyncLater();}else setSync('disconnected');}}}
